@@ -1,0 +1,2576 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BookMyTrip.in — Luxury Hotels, Flights & Curated Holidays Across India</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            display: ['"Space Grotesk"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              navy: '#060D1F',
+              royal: '#0B1D42',
+              blue: '#1D4ED8',
+              cyan: '#06B6D4',
+              orange: '#F97316',
+              amber: '#F59E0B',
+            }
+          },
+          boxShadow: {
+            'dock': '0 25px 60px -15px rgba(6, 13, 31, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.25)',
+            'card': '0 10px 30px -5px rgba(15, 23, 42, 0.06), 0 4px 12px -2px rgba(15, 23, 42, 0.03)',
+            'card-hover': '0 22px 45px -10px rgba(15, 23, 42, 0.14), 0 8px 20px -6px rgba(29, 78, 216, 0.12)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #F4F7FB;
+      color: #0F172A;
+      overflow-x: hidden;
+    }
+
+    /* Animated Hero Mesh */
+    .hero-bg {
+      background:
+        radial-gradient(circle at 15% 20%, rgba(56, 189, 248, 0.22) 0%, transparent 42%),
+        radial-gradient(circle at 85% 18%, rgba(249, 115, 22, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 50% 90%, rgba(37, 99, 235, 0.35) 0%, transparent 55%),
+        linear-gradient(135deg, #050B1A 0%, #0A1938 48%, #102A63 100%);
+    }
+
+    .hero-grid {
+      background-image: linear-gradient(to right, rgba(255,255,255,0.04) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(255,255,255,0.04) 1px, transparent 1px);
+      background-size: 44px 44px;
+    }
+
+    /* Frosted Navbar */
+    .glass-nav {
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(226, 232, 240, 0.85);
+      transition: all 0.25s ease;
+    }
+    .glass-nav.scrolled {
+      background: rgba(255, 255, 255, 0.96);
+      box-shadow: 0 12px 32px -8px rgba(15, 23, 42, 0.10);
+    }
+
+    /* 3D Glassmorphic Selection Dock */
+    .selection-dock {
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 28px 65px -12px rgba(5, 11, 26, 0.38), 0 0 0 1px rgba(148, 163, 184, 0.18);
+    }
+
+    .dock-cell {
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      border: 1.5px solid #E2E8F0;
+      background: #FFFFFF;
+    }
+    .dock-cell:hover, .dock-cell:focus-within {
+      border-color: #2563EB;
+      background: #F8FAFF;
+      box-shadow: 0 8px 20px -6px rgba(37, 99, 235, 0.16);
+      transform: translateY(-1px);
+    }
+
+    /* Holographic Offer Ticket Sheen */
+    .offer-card {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.28s ease;
+    }
+    .offer-card::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -60%;
+      width: 45%;
+      height: 200%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.28), transparent);
+      transform: rotate(24deg);
+      transition: left 0.65s ease;
+      pointer-events: none;
+    }
+    .offer-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 20px 38px -10px rgba(15, 23, 42, 0.22);
+    }
+    .offer-card:hover::after {
+      left: 130%;
+    }
+
+    /* Ticket Cutouts */
+    .ticket-cut-left, .ticket-cut-right {
+      position: absolute;
+      top: 50%;
+      width: 20px;
+      height: 20px;
+      background: #F4F7FB;
+      border-radius: 9999px;
+      transform: translateY(-50%);
+      z-index: 10;
+    }
+    .ticket-cut-left { left: -10px; }
+    .ticket-cut-right { right: -10px; }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #F1F5F9; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+
+    /* Range Input */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #2563EB, #06B6D4);
+      cursor: pointer;
+      border: 3px solid #fff;
+      box-shadow: 0 2px 8px rgba(37,99,235,0.45);
+    }
+
+    @keyframes pulseMic {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); }
+      50% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+    }
+    .mic-listening {
+      animation: pulseMic 1.3s infinite;
+      background-color: #EF4444 !important;
+      color: #FFFFFF !important;
+    }
+
+    @media print {
+      body * { visibility: hidden; }
+      #printableTicketArea, #printableTicketArea * { visibility: visible; }
+      #printableTicketArea {
+        position: fixed;
+        inset: 0;
+        background: white;
+        padding: 24px;
+        z-index: 99999;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-blue-600 selection:text-white">
+
+  <!-- TOP LIVE FLASH DEAL TICKER -->
+  <div class="bg-gradient-to-r from-[#050B1A] via-[#0F2557] to-[#050B1A] text-white text-xs border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-9 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 overflow-hidden">
+        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-orange-500/20 border border-orange-400/40 text-orange-300 font-bold text-[10px] tracking-wider uppercase shrink-0">
+          <span class="w-1.5 h-1.5 rounded-full bg-orange-400 animate-ping"></span> Flash Sale
+        </span>
+        <p class="truncate text-slate-200 font-medium">
+          Flat <span class="text-amber-300 font-bold">25% OFF</span> on Luxury Hotels & Resorts! Use code
+          <button onclick="copyPromoCode('BMTFIRST')" class="mx-1 px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 border border-dashed border-cyan-300/60 font-mono font-bold text-cyan-300 transition cursor-pointer">BMTFIRST</button>
+          <span class="hidden md:inline text-slate-400 ml-2">Ends in <span id="flashCountdown" class="font-mono font-bold text-white">04h : 38m : 19s</span></span>
+        </p>
+      </div>
+      <div class="hidden sm:flex items-center gap-4 shrink-0 text-[11px] text-slate-300">
+        <span class="flex items-center gap-1"><span class="text-emerald-400">●</span> 24×7 India Concierge</span>
+        <button onclick="openModal('partnerModal')" class="hover:text-white font-semibold underline decoration-white/30 underline-offset-2 transition">List Your Property</button>
+        <span class="px-2 py-0.5 rounded bg-white/10 font-semibold text-white">🇮🇳 INR ₹</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- STICKY FROSTED GLASS NAVBAR -->
+  <header id="mainNavbar" class="sticky top-0 z-40 glass-nav">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 py-3 flex items-center justify-between gap-4">
+      <!-- Brand Logo -->
+      <a href="#top" onclick="switchServiceTab('hotels')" class="flex items-center gap-3 group shrink-0">
+        <div class="relative w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-600 via-indigo-600 to-cyan-500 p-0.5 shadow-lg shadow-blue-600/25 group-hover:scale-105 transition-transform">
+          <div class="w-full h-full rounded-[14px] bg-[#071330] flex items-center justify-center relative overflow-hidden">
+            <div class="absolute -right-2 -top-2 w-6 h-6 rounded-full bg-orange-500/40 blur-sm"></div>
+            <svg class="w-6 h-6 text-white relative z-10" viewBox="0 0 24 24" fill="none">
+              <path d="M21 16V14L13 9V3.5C13 2.67 12.33 2 11.5 2C10.67 2 10 2.67 10 3.5V9L2 14V16L10 13.5V19L8 20.5V22L11.5 21L15 22V20.5L13 19V13.5L21 16Z" fill="url(#planeGrad)"/>
+              <defs>
+                <linearGradient id="planeGrad" x1="2" y1="2" x2="21" y2="22" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#38BDF8"/>
+                  <stop offset="0.55" stop-color="#FFFFFF"/>
+                  <stop offset="1" stop-color="#FB923C"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center gap-1">
+            <span class="font-display text-xl sm:text-2xl font-bold tracking-tight text-slate-900">BookMy<span class="bg-gradient-to-r from-blue-600 to-orange-500 bg-clip-text text-transparent">Trip</span></span>
+            <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200">.IN</span>
+          </div>
+          <p class="text-[10px] font-semibold tracking-widest uppercase text-slate-400 -mt-0.5">Hotels • Flights • Holidays</p>
+        </div>
+      </a>
+
+      <!-- Center Magnetic Pill Navigation -->
+      <nav class="hidden lg:flex items-center gap-1.5 bg-slate-100/90 p-1.5 rounded-2xl border border-slate-200/80">
+        <button onclick="switchServiceTab('hotels'); scrollToSection('dockSection')" data-nav="hotels" class="nav-pill active-nav flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition-all bg-white text-blue-700 shadow-sm">
+          <span>🏨</span> Hotels
+        </button>
+        <button onclick="switchServiceTab('flights'); scrollToSection('dockSection')" data-nav="flights" class="nav-pill flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all">
+          <span>✈️</span> Flights
+        </button>
+        <button onclick="switchServiceTab('holidays'); scrollToSection('dockSection')" data-nav="holidays" class="nav-pill flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all">
+          <span>🏝️</span> Holidays
+        </button>
+        <button onclick="switchServiceTab('ai'); scrollToSection('dockSection')" data-nav="ai" class="nav-pill flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all">
+          <span>✨</span> AI Planner
+          <span class="px-1.5 py-0.5 text-[9px] font-extrabold uppercase rounded-full bg-gradient-to-r from-orange-500 to-pink-500 text-white">NEW</span>
+        </button>
+        <button onclick="scrollToSection('offersSection')" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-orange-600 transition-all">
+          <span class="w-4 h-4 rounded-full bg-orange-100 text-orange-600 inline-flex items-center justify-center text-[10px] font-extrabold">%</span>
+          Offers
+        </button>
+      </nav>
+
+      <!-- Right Utility Actions -->
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <button onclick="focusDestinationSearch()" title="Quick Search" class="hidden sm:inline-flex items-center justify-center w-10 h-10 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-600 hover:text-blue-600 border border-slate-200/70 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </button>
+
+        <!-- Saved Wishlist -->
+        <button onclick="openWishlistModal()" class="relative inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-600 border border-slate-200/70 text-xs sm:text-sm font-bold transition">
+          <span class="text-rose-500 text-base">♥</span>
+          <span class="hidden md:inline">Saved</span>
+          <span id="wishlistBadge" class="px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[10px] font-extrabold">0</span>
+        </button>
+
+        <!-- My Trips -->
+        <button onclick="openMyTripsModal()" class="relative inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-700 border border-slate-200/70 text-xs sm:text-sm font-bold transition">
+          <span>🧳</span>
+          <span class="hidden md:inline">My Trips</span>
+          <span id="tripsBadge" class="px-1.5 py-0.2 rounded-full bg-blue-600 text-white text-[10px] font-extrabold">0</span>
+        </button>
+
+        <!-- Auth Pill -->
+        <button id="authNavBtn" onclick="openModal('authModal')" class="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 via-blue-700 to-indigo-700 hover:from-blue-700 hover:to-indigo-800 text-white text-xs sm:text-sm font-bold shadow-md shadow-blue-600/20 transition cursor-pointer">
+          <span class="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center text-[11px]">👤</span>
+          <span id="authNavLabel">Login / Sign Up</span>
+        </button>
+
+        <!-- Mobile Menu Button -->
+        <button onclick="toggleMobileDrawer()" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl bg-slate-100 text-slate-700 border border-slate-200">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MOBILE SLIDE-OUT DRAWER -->
+  <div id="mobileDrawer" class="fixed inset-0 z-50 hidden">
+    <div onclick="toggleMobileDrawer()" class="absolute inset-0 bg-slate-950/60 backdrop-blur-sm"></div>
+    <div class="relative ml-auto w-72 max-w-[82vw] h-full bg-white shadow-2xl p-6 flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between pb-5 border-b border-slate-100">
+          <span class="font-display text-xl font-bold text-slate-900">BookMy<span class="text-blue-600">Trip</span>.in</span>
+          <button onclick="toggleMobileDrawer()" class="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 font-bold">✕</button>
+        </div>
+        <div class="mt-5 space-y-2">
+          <button onclick="switchServiceTab('hotels'); toggleMobileDrawer()" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-blue-50 text-blue-700 font-bold text-sm">🏨 Hotels & Luxury Stays</button>
+          <button onclick="switchServiceTab('flights'); toggleMobileDrawer()" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-50 text-slate-700 font-semibold text-sm">✈️ Domestic Flights</button>
+          <button onclick="switchServiceTab('holidays'); toggleMobileDrawer()" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-50 text-slate-700 font-semibold text-sm">🏝️ Holiday Packages</button>
+          <button onclick="switchServiceTab('ai'); toggleMobileDrawer()" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-50 text-slate-700 font-semibold text-sm">✨ AI Smart Trip Planner</button>
+          <button onclick="scrollToSection('offersSection'); toggleMobileDrawer()" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-50 text-slate-700 font-semibold text-sm">🏷️ Exclusive Coupon Codes</button>
+          <button onclick="openModal('partnerModal'); toggleMobileDrawer()" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-50 text-slate-700 font-semibold text-sm">🏢 List Your Property</button>
+        </div>
+      </div>
+      <div class="p-4 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white">
+        <p class="text-xs font-bold uppercase tracking-wider text-cyan-200">First Booking Bonus</p>
+        <p class="text-sm font-bold mt-1">Get 25% OFF with BMTFIRST</p>
+        <button onclick="copyPromoCode('BMTFIRST'); toggleMobileDrawer()" class="mt-3 w-full py-2 rounded-xl bg-white text-blue-700 font-extrabold text-xs">Copy Promo Code</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HERO & TACTILE 3D SELECTION DOCK -->
+  <section id="top" class="relative hero-bg pt-10 pb-24 sm:pt-14 sm:pb-28 text-white">
+    <div class="absolute inset-0 hero-grid pointer-events-none"></div>
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Hero Headline & Live Trust Metrics -->
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-9">
+        <div class="max-w-2xl">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 backdrop-blur-md text-xs font-semibold text-cyan-200 mb-4">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            India’s Fastest Smart Travel & Stay Super-App
+          </div>
+          <h1 class="font-display text-3xl sm:text-5xl font-bold tracking-tight leading-[1.12]">
+            Curated Stays, Seamless Flights & <span class="bg-gradient-to-r from-cyan-300 via-white to-orange-300 bg-clip-text text-transparent">AI-Crafted Journeys.</span>
+          </h1>
+          <p class="mt-3 text-sm sm:text-base text-slate-300 max-w-xl">
+            Compare verified luxury resorts, heritage palaces, instant-seat domestic flights, and custom holiday circuits with zero hidden convenience fees.
+          </p>
+        </div>
+
+        <!-- Floating Trust Stats -->
+        <div class="grid grid-cols-3 gap-3 sm:gap-4 shrink-0">
+          <div class="px-4 py-3 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-md">
+            <p class="font-display text-lg sm:text-2xl font-bold text-white">4.9★</p>
+            <p class="text-[11px] text-slate-300">2.4L+ Verified Stays</p>
+          </div>
+          <div class="px-4 py-3 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-md">
+            <p class="font-display text-lg sm:text-2xl font-bold text-cyan-300">0% Fee</p>
+            <p class="text-[11px] text-slate-300">Instant Cancellation</p>
+          </div>
+          <div class="px-4 py-3 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-md">
+            <p class="font-display text-lg sm:text-2xl font-bold text-orange-300">25% OFF</p>
+            <p class="text-[11px] text-slate-300">Code: BMTFIRST</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- OVERLAPPING SERVICE MODE SWITCHER -->
+      <div id="dockSection" class="relative z-20 flex justify-center sm:justify-start mb-[-22px] px-2 sm:px-6">
+        <div class="inline-flex flex-wrap items-center gap-1.5 p-2 rounded-2xl bg-[#091634]/95 border border-white/20 shadow-xl backdrop-blur-xl">
+          <button onclick="switchServiceTab('hotels')" data-dock-tab="hotels" class="dock-tab active-dock-tab flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-gradient-to-r from-blue-600 to-cyan-500 text-white shadow-lg shadow-blue-600/30 transition cursor-pointer">
+            <span>🏨</span> Hotels & Stays
+          </button>
+          <button onclick="switchServiceTab('flights')" data-dock-tab="flights" class="dock-tab flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:text-white hover:bg-white/10 transition cursor-pointer">
+            <span>✈️</span> Flights
+          </button>
+          <button onclick="switchServiceTab('holidays')" data-dock-tab="holidays" class="dock-tab flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:text-white hover:bg-white/10 transition cursor-pointer">
+            <span>🏝️</span> Holiday Packages
+          </button>
+          <button onclick="switchServiceTab('ai')" data-dock-tab="ai" class="dock-tab flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:text-white hover:bg-white/10 transition cursor-pointer">
+            <span>✨</span> AI Trip Planner
+          </button>
+        </div>
+      </div>
+
+      <!-- 3D GLASSMORPHIC SELECTION DOCK -->
+      <div class="selection-dock rounded-[26px] pt-9 pb-6 px-4 sm:px-7 text-slate-900 relative z-10">
+
+        <!-- 1. HOTELS SELECTION PANEL -->
+        <div id="panel-hotels" class="service-panel">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
+            <!-- Destination + Voice Search -->
+            <div class="lg:col-span-4 relative">
+              <div class="dock-cell rounded-2xl p-3.5 h-full flex flex-col justify-between relative">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-extrabold uppercase tracking-wider text-blue-600">Where to?</span>
+                  <button type="button" id="voiceSearchBtn" onclick="startVoiceSearch()" title="Speak city name" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-50 hover:bg-blue-100 text-blue-700 text-[10px] font-bold transition cursor-pointer">
+                    <span>🎙️</span> Voice
+                  </button>
+                </div>
+                <div class="flex items-center gap-2 mt-1">
+                  <span class="text-xl">📍</span>
+                  <input id="hotelCityInput" type="text" value="Goa" placeholder="City, landmark or hotel name..."
+                    onfocus="showCityDropdown()" oninput="filterCityDropdown(this.value)"
+                    class="w-full text-lg sm:text-xl font-extrabold text-slate-900 bg-transparent outline-none placeholder:text-slate-400" />
+                </div>
+                <p id="hotelCitySub" class="text-xs text-slate-500 font-medium truncate mt-0.5">India • Beach Resorts & Boutique Villas</p>
+              </div>
+
+              <!-- City Autocomplete Popover -->
+              <div id="cityAutocomplete" class="hidden absolute left-0 right-0 top-[calc(100%+8px)] bg-white rounded-2xl shadow-2xl border border-slate-200 p-2 z-30 max-h-72 overflow-y-auto">
+                <p class="px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Popular Indian Destinations</p>
+                <div id="cityDropdownList" class="space-y-1"></div>
+              </div>
+            </div>
+
+            <!-- Check-In & Check-Out Connected Cards -->
+            <div class="lg:col-span-4 grid grid-cols-2 gap-2.5 relative">
+              <div class="dock-cell rounded-2xl p-3.5 flex flex-col justify-between">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Check-In</span>
+                <input id="checkInInput" type="date" onchange="updateStayNights()" class="mt-1 text-sm sm:text-base font-extrabold text-slate-900 bg-transparent outline-none cursor-pointer" />
+                <span id="checkInDay" class="text-xs text-slate-500 font-medium mt-0.5">Selected Date</span>
+              </div>
+
+              <!-- Dynamic Nights Connector Badge -->
+              <div class="hidden sm:flex items-center justify-center absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-10 pointer-events-none">
+                <span id="nightsBadge" class="px-2.5 py-1 rounded-full bg-slate-900 text-white text-[10px] font-extrabold shadow-md border border-white/20">2 Nights</span>
+              </div>
+
+              <div class="dock-cell rounded-2xl p-3.5 flex flex-col justify-between">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Check-Out</span>
+                <input id="checkOutInput" type="date" onchange="updateStayNights()" class="mt-1 text-sm sm:text-base font-extrabold text-slate-900 bg-transparent outline-none cursor-pointer" />
+                <span id="checkOutDay" class="text-xs text-slate-500 font-medium mt-0.5">Flexible Checkout</span>
+              </div>
+            </div>
+
+            <!-- Rooms & Guests Popover -->
+            <div class="lg:col-span-2 relative">
+              <button type="button" onclick="toggleGuestsPopover()" class="dock-cell w-full text-left rounded-2xl p-3.5 h-full flex flex-col justify-between cursor-pointer">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Rooms & Guests</span>
+                <div class="mt-1">
+                  <p id="guestsSummaryMain" class="text-base sm:text-lg font-extrabold text-slate-900">1 Room, 2 Adults</p>
+                  <p id="guestsSummarySub" class="text-xs text-blue-600 font-semibold mt-0.5">Couple Friendly</p>
+                </div>
+              </button>
+
+              <!-- Guests Stepper Dropdown -->
+              <div id="guestsPopover" class="hidden absolute right-0 top-[calc(100%+8px)] w-80 bg-white rounded-2xl shadow-2xl border border-slate-200 p-4 z-30">
+                <div class="space-y-3.5">
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <p class="text-sm font-bold text-slate-900">Rooms</p>
+                      <p class="text-[11px] text-slate-400">Max 6 rooms per booking</p>
+                    </div>
+                    <div class="flex items-center gap-2.5">
+                      <button type="button" onclick="adjustGuests('rooms', -1)" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 font-extrabold text-slate-700">−</button>
+                      <span id="countRooms" class="w-5 text-center font-extrabold text-sm">1</span>
+                      <button type="button" onclick="adjustGuests('rooms', 1)" class="w-8 h-8 rounded-lg bg-blue-50 hover:bg-blue-100 font-extrabold text-blue-700">+</button>
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <p class="text-sm font-bold text-slate-900">Adults</p>
+                      <p class="text-[11px] text-slate-400">Ages 13+</p>
+                    </div>
+                    <div class="flex items-center gap-2.5">
+                      <button type="button" onclick="adjustGuests('adults', -1)" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 font-extrabold text-slate-700">−</button>
+                      <span id="countAdults" class="w-5 text-center font-extrabold text-sm">2</span>
+                      <button type="button" onclick="adjustGuests('adults', 1)" class="w-8 h-8 rounded-lg bg-blue-50 hover:bg-blue-100 font-extrabold text-blue-700">+</button>
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <p class="text-sm font-bold text-slate-900">Children</p>
+                      <p class="text-[11px] text-slate-400">Ages 0–12 (Stay Free)</p>
+                    </div>
+                    <div class="flex items-center gap-2.5">
+                      <button type="button" onclick="adjustGuests('children', -1)" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 font-extrabold text-slate-700">−</button>
+                      <span id="countChildren" class="w-5 text-center font-extrabold text-sm">0</span>
+                      <button type="button" onclick="adjustGuests('children', 1)" class="w-8 h-8 rounded-lg bg-blue-50 hover:bg-blue-100 font-extrabold text-blue-700">+</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="mt-4 pt-3 border-t border-slate-100">
+                  <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-2">Stay Preference</p>
+                  <div class="flex flex-wrap gap-1.5">
+                    <button type="button" onclick="setStayTag('Couple Friendly')" class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 text-xs font-bold">Couple Friendly</button>
+                    <button type="button" onclick="setStayTag('Family Suite')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 text-slate-700 text-xs font-bold">Family Suite</button>
+                    <button type="button" onclick="setStayTag('Workation')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 text-slate-700 text-xs font-bold">Workation</button>
+                  </div>
+                </div>
+                <button type="button" onclick="toggleGuestsPopover()" class="mt-4 w-full py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Done</button>
+              </div>
+            </div>
+
+            <!-- Primary CTA -->
+            <div class="lg:col-span-2">
+              <button type="button" onclick="executeHotelSearch()" class="w-full h-full min-h-[64px] rounded-2xl bg-gradient-to-r from-orange-500 via-orange-600 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-display font-bold text-base sm:text-lg tracking-wide shadow-lg shadow-orange-500/30 hover:shadow-orange-500/45 active:scale-[0.99] transition flex items-center justify-center gap-2 cursor-pointer">
+                <span>SEARCH</span>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- QUICK FILTER PILL BAR -->
+          <div class="mt-4 pt-3.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mr-1">Quick Filters:</span>
+              <button type="button" onclick="toggleQuickChip(this, 'flash')" class="quick-chip px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 hover:bg-blue-50 text-slate-700 border border-slate-200/80 transition cursor-pointer">🔥 Flash Deals</button>
+              <button type="button" onclick="toggleQuickChip(this, 'Pool')" class="quick-chip px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 hover:bg-blue-50 text-slate-700 border border-slate-200/80 transition cursor-pointer">🏊 Infinity Pool</button>
+              <button type="button" onclick="toggleQuickChip(this, 'Heritage Palace')" class="quick-chip px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 hover:bg-blue-50 text-slate-700 border border-slate-200/80 transition cursor-pointer">🏰 Heritage Palace</button>
+              <button type="button" onclick="toggleQuickChip(this, 'Free Breakfast')" class="quick-chip px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 hover:bg-blue-50 text-slate-700 border border-slate-200/80 transition cursor-pointer">🍳 Free Breakfast</button>
+              <button type="button" onclick="toggleQuickChip(this, 'Couple Friendly')" class="quick-chip px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 hover:bg-blue-50 text-slate-700 border border-slate-200/80 transition cursor-pointer">💑 Couple Friendly</button>
+            </div>
+            <button type="button" onclick="resetAllHotelFilters()" class="text-xs font-bold text-blue-600 hover:text-blue-800">Show All 14 Stays</button>
+          </div>
+        </div>
+
+        <!-- 2. FLIGHTS SELECTION PANEL -->
+        <div id="panel-flights" class="service-panel hidden">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
+            <div class="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 gap-2.5 relative">
+              <div class="dock-cell rounded-2xl p-3.5">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-blue-600">From</span>
+                <select id="flightFrom" onchange="renderFlights()" class="mt-1 w-full text-base sm:text-lg font-extrabold text-slate-900 bg-transparent outline-none cursor-pointer">
+                  <option value="AMD">Ahmedabad (AMD)</option>
+                  <option value="BOM">Mumbai (BOM)</option>
+                  <option value="DEL">New Delhi (DEL)</option>
+                  <option value="BLR">Bengaluru (BLR)</option>
+                  <option value="GOI">Goa (GOI)</option>
+                  <option value="JAI">Jaipur (JAI)</option>
+                </select>
+                <p class="text-xs text-slate-500 mt-0.5">Sardar Vallabhbhai Patel Intl</p>
+              </div>
+
+              <!-- Animated 180° Airport Swapper -->
+              <button type="button" onclick="swapAirports(this)" title="Swap Cities" class="hidden sm:flex items-center justify-center w-9 h-9 rounded-full bg-white border-2 border-blue-600 text-blue-600 shadow-md absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-10 hover:bg-blue-600 hover:text-white transition-transform duration-300 cursor-pointer">
+                ⇄
+              </button>
+
+              <div class="dock-cell rounded-2xl p-3.5">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-blue-600">To</span>
+                <select id="flightTo" onchange="renderFlights()" class="mt-1 w-full text-base sm:text-lg font-extrabold text-slate-900 bg-transparent outline-none cursor-pointer">
+                  <option value="GOI" selected>Goa (GOI)</option>
+                  <option value="BOM">Mumbai (BOM)</option>
+                  <option value="DEL">New Delhi (DEL)</option>
+                  <option value="BLR">Bengaluru (BLR)</option>
+                  <option value="JAI">Jaipur (JAI)</option>
+                  <option value="AMD">Ahmedabad (AMD)</option>
+                </select>
+                <p class="text-xs text-slate-500 mt-0.5">Manohar / Dabolim Airport</p>
+              </div>
+            </div>
+
+            <div class="lg:col-span-3 dock-cell rounded-2xl p-3.5">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Departure Date</span>
+              <input id="flightDateInput" type="date" class="mt-1 w-full text-base font-extrabold text-slate-900 bg-transparent outline-none cursor-pointer" />
+              <p class="text-xs text-emerald-600 font-semibold mt-0.5">Zero Convenience Fee Today</p>
+            </div>
+
+            <div class="lg:col-span-2 dock-cell rounded-2xl p-3.5">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Travellers & Class</span>
+              <select id="flightCabinSelect" onchange="renderFlights()" class="mt-1 w-full text-sm font-extrabold text-slate-900 bg-transparent outline-none cursor-pointer">
+                <option value="Economy">1 Adult • Economy</option>
+                <option value="Premium">2 Adults • Premium</option>
+                <option value="Business">1 Adult • Business</option>
+              </select>
+              <p class="text-xs text-slate-500 mt-0.5">Free 15kg Check-in Bag</p>
+            </div>
+
+            <div class="lg:col-span-2">
+              <button type="button" onclick="renderFlights(); scrollToSection('catalogSection')" class="w-full h-full min-h-[64px] rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-display font-bold text-base tracking-wide shadow-lg shadow-blue-600/30 transition cursor-pointer">
+                FIND FLIGHTS →
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. HOLIDAY PACKAGES SELECTION PANEL -->
+        <div id="panel-holidays" class="service-panel hidden">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
+            <div class="lg:col-span-4 dock-cell rounded-2xl p-3.5">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-blue-600">Holiday Theme</span>
+              <select id="holidayThemeFilter" onchange="renderHolidays()" class="mt-1 w-full text-base font-extrabold text-slate-900 bg-transparent outline-none cursor-pointer">
+                <option value="ALL">All Curated Circuits (6)</option>
+                <option value="Beach">Beach & Tropical Islands</option>
+                <option value="Heritage">Royal Palaces & Desert</option>
+                <option value="Mountains">Himalayan & Hill Stations</option>
+                <option value="Nature">Backwaters & Tea Hills</option>
+              </select>
+              <p class="text-xs text-slate-500 mt-0.5">Flights + 4★/5★ Hotels + Transfers</p>
+            </div>
+            <div class="lg:col-span-3 dock-cell rounded-2xl p-3.5">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Starting City</span>
+              <select class="mt-1 w-full text-base font-extrabold text-slate-900 bg-transparent outline-none cursor-pointer">
+                <option>Ahmedabad</option>
+                <option>Mumbai</option>
+                <option>New Delhi</option>
+                <option>Bengaluru</option>
+              </select>
+              <p class="text-xs text-slate-500 mt-0.5">Doorstep Airport Pickup Included</p>
+            </div>
+            <div class="lg:col-span-3 dock-cell rounded-2xl p-3.5">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Duration</span>
+              <select id="holidayDurationFilter" onchange="renderHolidays()" class="mt-1 w-full text-base font-extrabold text-slate-900 bg-transparent outline-none cursor-pointer">
+                <option value="ALL">Any Duration (3N–6N)</option>
+                <option value="SHORT">Weekend Getaway (3N / 4D)</option>
+                <option value="LONG">Grand Escape (5N / 6D)</option>
+              </select>
+              <p class="text-xs text-emerald-600 font-semibold mt-0.5">EMI Starting ₹2,499/mo</p>
+            </div>
+            <div class="lg:col-span-2">
+              <button type="button" onclick="renderHolidays(); scrollToSection('catalogSection')" class="w-full h-full min-h-[64px] rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-display font-bold text-base tracking-wide shadow-lg shadow-emerald-600/25 transition cursor-pointer">
+                EXPLORE →
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. AI SMART TRIP PLANNER PANEL -->
+        <div id="panel-ai" class="service-panel hidden">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
+            <div class="lg:col-span-3 dock-cell rounded-2xl p-3.5">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600">Destination</span>
+              <select id="aiDest" class="mt-1 w-full text-base font-extrabold text-slate-900 bg-transparent outline-none cursor-pointer">
+                <option value="Goa">Goa — Beaches & Nightlife</option>
+                <option value="Jaipur & Udaipur">Jaipur & Udaipur — Royal Rajasthan</option>
+                <option value="Manali">Manali — Snow & Solang Valley</option>
+                <option value="Ahmedabad & Kutch">Ahmedabad & Rann of Kutch</option>
+                <option value="Mumbai & Lonavala">Mumbai & Lonavala Escape</option>
+              </select>
+            </div>
+            <div class="lg:col-span-2 dock-cell rounded-2xl p-3.5">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Trip Length</span>
+              <select id="aiDays" class="mt-1 w-full text-base font-extrabold text-slate-900 bg-transparent outline-none cursor-pointer">
+                <option value="3">3 Days / 2 Nights</option>
+                <option value="4" selected>4 Days / 3 Nights</option>
+                <option value="5">5 Days / 4 Nights</option>
+              </select>
+            </div>
+            <div class="lg:col-span-3 dock-cell rounded-2xl p-3.5">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Travel Vibe</span>
+              <select id="aiVibe" class="mt-1 w-full text-base font-extrabold text-slate-900 bg-transparent outline-none cursor-pointer">
+                <option value="Luxury & Leisure">✨ Luxury & Leisure</option>
+                <option value="Adventure & Thrill">🏔️ Adventure & Thrill</option>
+                <option value="Heritage & Food">🏰 Heritage & Local Food</option>
+                <option value="Romantic Getaway">💑 Romantic Getaway</option>
+              </select>
+            </div>
+            <div class="lg:col-span-2 dock-cell rounded-2xl p-3.5">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Budget Tier</span>
+              <select id="aiBudget" class="mt-1 w-full text-base font-extrabold text-slate-900 bg-transparent outline-none cursor-pointer">
+                <option value="Smart Saver">Smart Saver (₹12k)</option>
+                <option value="Comfort Plus" selected>Comfort Plus (₹24k)</option>
+                <option value="Royal Luxury">Royal Luxury (₹48k)</option>
+              </select>
+            </div>
+            <div class="lg:col-span-2">
+              <button type="button" onclick="generateAITripPlan()" class="w-full h-full min-h-[64px] rounded-2xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 hover:opacity-95 text-white font-display font-bold text-sm sm:text-base tracking-wide shadow-lg shadow-purple-600/30 transition cursor-pointer">
+                ✨ BUILD PLAN
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXCLUSIVE HOLOGRAPHIC PROMO OFFERS SECTION -->
+  <section id="offersSection" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-10 relative z-20">
+    <div class="flex items-end justify-between mb-5">
+      <div>
+        <span class="text-xs font-extrabold uppercase tracking-widest text-blue-600">Super-Saver Coupons</span>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900">Handpicked Deals For Your Next Trip</h2>
+      </div>
+      <span class="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold text-slate-500">
+        Click any code to apply at checkout
+      </span>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- Offer 1 -->
+      <div class="offer-card rounded-2xl bg-gradient-to-br from-[#0F2557] via-[#1D4ED8] to-[#0284C7] p-5 text-white shadow-lg">
+        <div class="ticket-cut-left"></div>
+        <div class="ticket-cut-right"></div>
+        <div class="flex items-center justify-between">
+          <span class="px-2.5 py-0.5 rounded-full bg-white/15 text-[10px] font-extrabold uppercase tracking-wider">New User Special</span>
+          <span class="text-xl">🏨</span>
+        </div>
+        <h3 class="font-display text-xl font-bold mt-3">Flat 25% OFF</h3>
+        <p class="text-xs text-blue-100 mt-1">Valid on all 4★ & 5★ Luxury Stays across India up to ₹4,500.</p>
+        <div class="mt-4 pt-3 border-t border-dashed border-white/25 flex items-center justify-between">
+          <span class="font-mono text-xs font-extrabold tracking-wider text-cyan-200">BMTFIRST</span>
+          <button onclick="copyPromoCode('BMTFIRST', this)" class="px-3 py-1 rounded-lg bg-white text-blue-700 hover:bg-cyan-50 text-xs font-extrabold transition cursor-pointer">COPY CODE</button>
+        </div>
+      </div>
+
+      <!-- Offer 2 -->
+      <div class="offer-card rounded-2xl bg-gradient-to-br from-[#7C2D12] via-[#EA580C] to-[#F59E0B] p-5 text-white shadow-lg">
+        <div class="ticket-cut-left"></div>
+        <div class="ticket-cut-right"></div>
+        <div class="flex items-center justify-between">
+          <span class="px-2.5 py-0.5 rounded-full bg-white/15 text-[10px] font-extrabold uppercase tracking-wider">Instant UPI</span>
+          <span class="text-xl">⚡</span>
+        </div>
+        <h3 class="font-display text-xl font-bold mt-3">Flat ₹500 OFF</h3>
+        <p class="text-xs text-orange-100 mt-1">Instant discount on GPay, PhonePe & Paytm UPI payments.</p>
+        <div class="mt-4 pt-3 border-t border-dashed border-white/25 flex items-center justify-between">
+          <span class="font-mono text-xs font-extrabold tracking-wider text-amber-200">UPI500</span>
+          <button onclick="copyPromoCode('UPI500', this)" class="px-3 py-1 rounded-lg bg-white text-orange-700 hover:bg-amber-50 text-xs font-extrabold transition cursor-pointer">COPY CODE</button>
+        </div>
+      </div>
+
+      <!-- Offer 3 -->
+      <div class="offer-card rounded-2xl bg-gradient-to-br from-[#064E3B] via-[#059669] to-[#0D9488] p-5 text-white shadow-lg">
+        <div class="ticket-cut-left"></div>
+        <div class="ticket-cut-right"></div>
+        <div class="flex items-center justify-between">
+          <span class="px-2.5 py-0.5 rounded-full bg-white/15 text-[10px] font-extrabold uppercase tracking-wider">Domestic Wings</span>
+          <span class="text-xl">✈️</span>
+        </div>
+        <h3 class="font-display text-xl font-bold mt-3">20% OFF Flights</h3>
+        <p class="text-xs text-emerald-100 mt-1">Save big on IndiGo, Vistara & Air India direct routes.</p>
+        <div class="mt-4 pt-3 border-t border-dashed border-white/25 flex items-center justify-between">
+          <span class="font-mono text-xs font-extrabold tracking-wider text-emerald-200">FLIGHT20</span>
+          <button onclick="copyPromoCode('FLIGHT20', this)" class="px-3 py-1 rounded-lg bg-white text-emerald-700 hover:bg-emerald-50 text-xs font-extrabold transition cursor-pointer">COPY CODE</button>
+        </div>
+      </div>
+
+      <!-- Offer 4 -->
+      <div class="offer-card rounded-2xl bg-gradient-to-br from-[#3B0764] via-[#7E22CE] to-[#DB2777] p-5 text-white shadow-lg">
+        <div class="ticket-cut-left"></div>
+        <div class="ticket-cut-right"></div>
+        <div class="flex items-center justify-between">
+          <span class="px-2.5 py-0.5 rounded-full bg-white/15 text-[10px] font-extrabold uppercase tracking-wider">Royal Escapes</span>
+          <span class="text-xl">🏰</span>
+        </div>
+        <h3 class="font-display text-xl font-bold mt-3">15% Heritage OFF</h3>
+        <p class="text-xs text-purple-100 mt-1">Exclusive privileges on Udaipur & Jaipur Palace Hotels.</p>
+        <div class="mt-4 pt-3 border-t border-dashed border-white/25 flex items-center justify-between">
+          <span class="font-mono text-xs font-extrabold tracking-wider text-pink-200">ROYAL15</span>
+          <button onclick="copyPromoCode('ROYAL15', this)" class="px-3 py-1 rounded-lg bg-white text-purple-700 hover:bg-purple-50 text-xs font-extrabold transition cursor-pointer">COPY CODE</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- POPULAR DESTINATIONS SHOWCASE GRID -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-14">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6">
+      <div>
+        <span class="text-xs font-extrabold uppercase tracking-widest text-orange-600">Trending Across India</span>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900">Explore Iconic Destinations</h2>
+      </div>
+      <p class="text-xs sm:text-sm text-slate-500">Select a city to filter verified hotels & live weekend tariffs</p>
+    </div>
+
+    <div id="destinationsGrid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3.5"></div>
+  </section>
+
+  <!-- MAIN CATALOG & INTERACTIVE BOOKING WORKSPACE -->
+  <main id="catalogSection" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-14 pb-20">
+
+    <!-- AI PLANNER OUTPUT CONTAINER (Shown when AI Trip Planner is run) -->
+    <div id="aiResultWrapper" class="hidden mb-12"></div>
+
+    <!-- HOTELS WORKSPACE -->
+    <div id="workspace-hotels" class="workspace-view">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+        <div>
+          <div class="flex items-center gap-2.5">
+            <h2 id="hotelResultsHeading" class="font-display text-2xl sm:text-3xl font-bold text-slate-900">Showing 14 Verified Stays</h2>
+            <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-extrabold">Best Price Guarantee</span>
+          </div>
+          <p id="hotelResultsSub" class="text-xs sm:text-sm text-slate-500 mt-1">All taxes & transparent GST calculated at checkout • Instant E-Voucher</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <!-- Weekend Demand Surge Toggle -->
+          <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-slate-200 shadow-sm cursor-pointer select-none">
+            <input id="surgeToggle" type="checkbox" onchange="renderHotels()" class="w-4 h-4 accent-orange-500 rounded cursor-pointer" />
+            <span class="text-xs font-bold text-slate-700">Weekend Surge (+12%)</span>
+          </label>
+
+          <!-- Sort Selector -->
+          <select id="hotelSortSelect" onchange="renderHotels()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm font-bold text-slate-700 shadow-sm outline-none cursor-pointer">
+            <option value="recommended">Sort: Recommended</option>
+            <option value="priceLow">Price: Low to High</option>
+            <option value="priceHigh">Price: High to Low</option>
+            <option value="rating">Guest Rating: Highest</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- STICKY FILTER SIDEBAR -->
+        <aside class="lg:col-span-3 bg-white rounded-3xl border border-slate-200/80 p-5 shadow-card lg:sticky lg:top-24">
+          <div class="flex items-center justify-between pb-3.5 border-b border-slate-100">
+            <h3 class="font-display font-bold text-base text-slate-900 flex items-center gap-2">
+              <span class="text-blue-600">⚙️</span> Refine Stays
+            </h3>
+            <button onclick="resetAllHotelFilters()" class="text-xs font-bold text-blue-600 hover:underline cursor-pointer">Reset All</button>
+          </div>
+
+          <!-- Search Name / Locality -->
+          <div class="mt-4">
+            <label class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Property or Locality</label>
+            <input id="sidebarSearchInput" type="text" oninput="renderHotels()" placeholder="e.g. Taj, Baga, Lake..."
+              class="mt-1.5 w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800 outline-none focus:border-blue-500" />
+          </div>
+
+          <!-- Max Nightly Budget -->
+          <div class="mt-5">
+            <div class="flex items-center justify-between">
+              <label class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Max Nightly Budget</label>
+              <span id="priceSliderLabel" class="text-xs font-extrabold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md">₹25,000</span>
+            </div>
+            <input id="maxPriceSlider" type="range" min="1500" max="25000" step="500" value="25000"
+              oninput="document.getElementById('priceSliderLabel').textContent='₹'+Number(this.value).toLocaleString('en-IN'); renderHotels()"
+              class="w-full mt-2.5" />
+            <div class="flex justify-between text-[10px] font-semibold text-slate-400 mt-1">
+              <span>₹1,500</span>
+              <span>₹25,000+</span>
+            </div>
+          </div>
+
+          <!-- Star Category -->
+          <div class="mt-5 pt-4 border-t border-slate-100">
+            <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-2.5">Star Rating</p>
+            <div class="flex gap-2">
+              <label class="flex-1 cursor-pointer">
+                <input type="checkbox" value="5" onchange="renderHotels()" class="star-filter peer hidden" />
+                <div class="py-1.5 text-center rounded-xl border border-slate-200 text-xs font-bold text-slate-600 peer-checked:bg-blue-600 peer-checked:text-white peer-checked:border-blue-600 transition">5 ★</div>
+              </label>
+              <label class="flex-1 cursor-pointer">
+                <input type="checkbox" value="4" onchange="renderHotels()" class="star-filter peer hidden" />
+                <div class="py-1.5 text-center rounded-xl border border-slate-200 text-xs font-bold text-slate-600 peer-checked:bg-blue-600 peer-checked:text-white peer-checked:border-blue-600 transition">4 ★</div>
+              </label>
+              <label class="flex-1 cursor-pointer">
+                <input type="checkbox" value="3" onchange="renderHotels()" class="star-filter peer hidden" />
+                <div class="py-1.5 text-center rounded-xl border border-slate-200 text-xs font-bold text-slate-600 peer-checked:bg-blue-600 peer-checked:text-white peer-checked:border-blue-600 transition">3 ★</div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Property Type -->
+          <div class="mt-5 pt-4 border-t border-slate-100">
+            <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-2">Property Type</p>
+            <div class="space-y-1.5 text-xs font-semibold text-slate-700">
+              <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" value="Resort" onchange="renderHotels()" class="type-filter accent-blue-600 rounded" /> Luxury Resort</label>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" value="Heritage Palace" onchange="renderHotels()" class="type-filter accent-blue-600 rounded" /> Heritage Palace</label>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" value="Boutique Hotel" onchange="renderHotels()" class="type-filter accent-blue-600 rounded" /> Boutique Hotel</label>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" value="Business Hotel" onchange="renderHotels()" class="type-filter accent-blue-600 rounded" /> Business Hotel</label>
+            </div>
+          </div>
+
+          <!-- Amenities -->
+          <div class="mt-5 pt-4 border-t border-slate-100">
+            <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-2">Must-Have Amenities</p>
+            <div class="space-y-1.5 text-xs font-semibold text-slate-700">
+              <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" value="Pool" onchange="renderHotels()" class="amenity-filter accent-blue-600 rounded" /> Infinity / Swimming Pool</label>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" value="Free Breakfast" onchange="renderHotels()" class="amenity-filter accent-blue-600 rounded" /> Complimentary Breakfast</label>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" value="Spa" onchange="renderHotels()" class="amenity-filter accent-blue-600 rounded" /> Luxury Spa & Wellness</label>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" value="Couple Friendly" onchange="renderHotels()" class="amenity-filter accent-blue-600 rounded" /> Couple Friendly</label>
+            </div>
+          </div>
+        </aside>
+
+        <!-- HOTEL CARDS LIST -->
+        <div id="hotelsGrid" class="lg:col-span-9 space-y-5"></div>
+      </div>
+    </div>
+
+    <!-- FLIGHTS WORKSPACE -->
+    <div id="workspace-flights" class="workspace-view hidden">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div>
+          <h2 id="flightResultsHeading" class="font-display text-2xl sm:text-3xl font-bold text-slate-900">Direct & Connecting Domestic Flights</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">Select any flight to open the interactive 2D Aircraft Cabin Seat Map</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="setFlightStopFilter('ALL', this)" class="flight-stop-btn px-3.5 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold cursor-pointer">All Flights</button>
+          <button onclick="setFlightStopFilter('Non-Stop', this)" class="flight-stop-btn px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold cursor-pointer">Non-Stop Only</button>
+          <button onclick="setFlightStopFilter('1 Stop', this)" class="flight-stop-btn px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold cursor-pointer">1 Stop</button>
+        </div>
+      </div>
+      <div id="flightsList" class="space-y-4"></div>
+    </div>
+
+    <!-- HOLIDAYS WORKSPACE -->
+    <div id="workspace-holidays" class="workspace-view hidden">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-widest text-emerald-600">All-Inclusive Escapes</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900">Curated Indian Holiday Packages</h2>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-500">Includes Return Flights, Handpicked Hotels, Private Cab & Sightseeing</p>
+      </div>
+      <div id="holidaysGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </div>
+  </main>
+
+  <!-- PREMIUM FOOTER -->
+  <footer class="bg-[#060D1F] text-slate-300 border-t border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-10">
+        <div class="md:col-span-2">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-cyan-500 flex items-center justify-center text-white font-bold">✈</div>
+            <span class="font-display text-2xl font-bold text-white">BookMy<span class="text-orange-400">Trip</span>.in</span>
+          </div>
+          <p class="mt-3 text-sm text-slate-400 max-w-md leading-relaxed">
+            India’s modern travel & hospitality super-app for verified luxury stays, instant-seat domestic flights, all-inclusive holiday circuits, and AI-crafted itineraries.
+          </p>
+          <div class="mt-5 flex flex-wrap gap-2 text-xs">
+            <span class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10">🔒 256-Bit SSL Encrypted</span>
+            <span class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10">🧾 Instant GST E-Invoice</span>
+            <span class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10">🇮🇳 Made for Indian Travellers</span>
+          </div>
+        </div>
+        <div>
+          <h4 class="font-display font-bold text-white text-sm uppercase tracking-wider">Quick Explore</h4>
+          <ul class="mt-3 space-y-2 text-sm text-slate-400">
+            <li><button onclick="switchServiceTab('hotels'); scrollToSection('dockSection')" class="hover:text-white">Luxury Hotels & Resorts</button></li>
+            <li><button onclick="switchServiceTab('flights'); scrollToSection('dockSection')" class="hover:text-white">Domestic Flight Tickets</button></li>
+            <li><button onclick="switchServiceTab('holidays'); scrollToSection('dockSection')" class="hover:text-white">Curated Holiday Packages</button></li>
+            <li><button onclick="switchServiceTab('ai'); scrollToSection('dockSection')" class="hover:text-white">AI Smart Trip Planner</button></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-display font-bold text-white text-sm uppercase tracking-wider">Support & Partner</h4>
+          <ul class="mt-3 space-y-2 text-sm text-slate-400">
+            <li><button onclick="openMyTripsModal()" class="hover:text-white">Manage My Bookings</button></li>
+            <li><button onclick="openModal('partnerModal')" class="hover:text-white">List Your Hotel / Villa</button></li>
+            <li><span class="text-slate-500">24×7 Helpline: 1800-102-8747</span></li>
+            <li><span class="text-slate-500">concierge@bookmytrip.in</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="mt-10 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+        <p>© 2026 BookMyTrip India Pvt. Ltd. All rights reserved.</p>
+        <p>Prices shown in INR (₹) • Transparent Indian GST Slab Billing</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ================= MODALS ================= -->
+
+  <!-- 1. HOTEL DETAILS & 3-TIER ROOM COMPARISON MODAL -->
+  <div id="hotelDetailModal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-950/70 backdrop-blur-sm p-3 sm:p-6">
+    <div class="max-w-4xl mx-auto bg-white rounded-3xl shadow-2xl overflow-hidden my-4">
+      <div id="hotelDetailContent"></div>
+    </div>
+  </div>
+
+  <!-- 2. 2D AIRCRAFT CABIN SEAT MAP MODAL -->
+  <div id="seatMapModal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-950/70 backdrop-blur-sm p-3 sm:p-6">
+    <div class="max-w-2xl mx-auto bg-white rounded-3xl shadow-2xl overflow-hidden my-4">
+      <div id="seatMapContent"></div>
+    </div>
+  </div>
+
+  <!-- 3. HOLIDAY ITINERARY PREVIEW MODAL -->
+  <div id="holidayModal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-950/70 backdrop-blur-sm p-3 sm:p-6">
+    <div class="max-w-2xl mx-auto bg-white rounded-3xl shadow-2xl overflow-hidden my-4">
+      <div id="holidayModalContent"></div>
+    </div>
+  </div>
+
+  <!-- 4. UNIFIED CHECKOUT & GST PAYMENT MODAL -->
+  <div id="checkoutModal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-950/75 backdrop-blur-sm p-3 sm:p-6">
+    <div class="max-w-3xl mx-auto bg-white rounded-3xl shadow-2xl overflow-hidden my-4">
+      <div id="checkoutContent"></div>
+    </div>
+  </div>
+
+  <!-- 5. HTML5 CANVAS QR E-TICKET & VOUCHER MODAL -->
+  <div id="voucherModal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-950/80 backdrop-blur-sm p-3 sm:p-6">
+    <div class="max-w-xl mx-auto bg-white rounded-3xl shadow-2xl overflow-hidden my-4">
+      <div id="voucherContent"></div>
+    </div>
+  </div>
+
+  <!-- 6. MY TRIPS MODAL -->
+  <div id="myTripsModal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-950/70 backdrop-blur-sm p-3 sm:p-6">
+    <div class="max-w-3xl mx-auto bg-white rounded-3xl shadow-2xl p-6 my-6">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+        <div>
+          <h3 class="font-display text-2xl font-bold text-slate-900">🧳 My Trips & E-Vouchers</h3>
+          <p class="text-xs text-slate-500">Confirmed reservations saved securely on your device</p>
+        </div>
+        <button onclick="closeModal('myTripsModal')" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">✕</button>
+      </div>
+      <div id="myTripsList" class="mt-5 space-y-4 max-h-[65vh] overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- 7. WISHLIST MODAL -->
+  <div id="wishlistModal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-950/70 backdrop-blur-sm p-3 sm:p-6">
+    <div class="max-w-2xl mx-auto bg-white rounded-3xl shadow-2xl p-6 my-6">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+        <h3 class="font-display text-xl font-bold text-slate-900">♥ Saved Properties</h3>
+        <button onclick="closeModal('wishlistModal')" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">✕</button>
+      </div>
+      <div id="wishlistList" class="mt-4 space-y-3 max-h-[60vh] overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- 8. AUTH LOGIN / SIGNUP MODAL -->
+  <div id="authModal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-950/70 backdrop-blur-sm p-4">
+    <div class="max-w-md mx-auto bg-white rounded-3xl shadow-2xl p-6 sm:p-7 my-10">
+      <div class="flex items-center justify-between">
+        <span class="px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-extrabold">BookMyTrip Priority Club</span>
+        <button onclick="closeModal('authModal')" class="w-8 h-8 rounded-lg bg-slate-100 font-bold text-slate-600">✕</button>
+      </div>
+      <h3 class="font-display text-2xl font-bold text-slate-900 mt-3">Sign in for Member Deals</h3>
+      <p class="text-xs text-slate-500 mt-1">Unlock instant BMTFIRST 25% savings & synced e-tickets.</p>
+      <form onsubmit="handleAuthSubmit(event)" class="mt-5 space-y-3.5">
+        <div>
+          <label class="text-xs font-bold text-slate-700">Full Name</label>
+          <input id="authNameInput" type="text" required placeholder="e.g. Aarav Sharma" class="mt-1 w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold outline-none focus:border-blue-600" />
+        </div>
+        <div>
+          <label class="text-xs font-bold text-slate-700">Email or Mobile Number</label>
+          <input id="authEmailInput" type="text" required placeholder="aarav@example.com or +91 98765 43210" class="mt-1 w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold outline-none focus:border-blue-600" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold text-sm shadow-lg shadow-blue-600/25 cursor-pointer">Continue to BookMyTrip →</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 9. LIST YOUR PROPERTY MODAL -->
+  <div id="partnerModal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-950/70 backdrop-blur-sm p-4">
+    <div class="max-w-md mx-auto bg-white rounded-3xl shadow-2xl p-6 sm:p-7 my-10">
+      <div class="flex items-center justify-between">
+        <span class="px-2.5 py-1 rounded-full bg-orange-50 text-orange-700 text-xs font-extrabold">Partner With Us</span>
+        <button onclick="closeModal('partnerModal')" class="w-8 h-8 rounded-lg bg-slate-100 font-bold text-slate-600">✕</button>
+      </div>
+      <h3 class="font-display text-2xl font-bold text-slate-900 mt-3">List Your Property on BookMyTrip</h3>
+      <p class="text-xs text-slate-500 mt-1">Reach 2.4M+ verified Indian travellers with zero onboarding fee.</p>
+      <form onsubmit="handlePartnerSubmit(event)" class="mt-4 space-y-3">
+        <input type="text" required placeholder="Property / Hotel Name" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold outline-none focus:border-blue-600" />
+        <input type="text" required placeholder="City (e.g. Ahmedabad, Goa, Jaipur)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold outline-none focus:border-blue-600" />
+        <input type="tel" required placeholder="Owner Contact Number (+91)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold outline-none focus:border-blue-600" />
+        <button type="submit" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-blue-700 text-white font-bold text-sm transition cursor-pointer">Submit Partner Request</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-[60] space-y-2 pointer-events-none"></div>
+
+  <!-- ================= APPLICATION DATA & ENGINE ================= -->
+  <script>
+    // ---------- DATASET: 8 POPULAR DESTINATIONS ----------
+    const DESTINATIONS = [
+      { city: 'Goa', tag: 'Beach & Villas', stays: '420+ Stays', startPrice: 3499, img: 'https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=600&q=80' },
+      { city: 'Jaipur', tag: 'Pink City Palaces', stays: '310+ Stays', startPrice: 2899, img: 'https://images.unsplash.com/photo-1477587458883-47145ed94245?auto=format&fit=crop&w=600&q=80' },
+      { city: 'Udaipur', tag: 'Lakefront Luxury', stays: '240+ Stays', startPrice: 4299, img: 'https://images.unsplash.com/photo-1599661046289-e31897846e41?auto=format&fit=crop&w=600&q=80' },
+      { city: 'Ahmedabad', tag: 'Heritage & Business', stays: '290+ Stays', startPrice: 2199, img: 'https://images.unsplash.com/photo-1587474260584-136574528ed5?auto=format&fit=crop&w=600&q=80' },
+      { city: 'Mumbai', tag: 'Marine Drive & Luxury', stays: '510+ Stays', startPrice: 4499, img: 'https://images.unsplash.com/photo-1529253355930-ddbe423a2ac7?auto=format&fit=crop&w=600&q=80' },
+      { city: 'Manali', tag: 'Snow & Pine Chalets', stays: '380+ Stays', startPrice: 2499, img: 'https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=600&q=80' },
+      { city: 'Bengaluru', tag: 'Garden City Suites', stays: '460+ Stays', startPrice: 2799, img: 'https://images.unsplash.com/photo-1596176530529-78163a4f7af2?auto=format&fit=crop&w=600&q=80' },
+      { city: 'Delhi NCR', tag: 'Aerocity & Diplomatic', stays: '590+ Stays', startPrice: 2599, img: 'https://images.unsplash.com/photo-1587474260584-136574528ed5?auto=format&fit=crop&w=600&q=80' }
+    ];
+
+    // ---------- DATASET: 14 VERIFIED INDIAN HOTELS ----------
+    const HOTELS = [
+      {
+        id: 'H101', name: 'The Azure Bay Beach Resort & Spa', city: 'Goa', locality: 'Candolim Beach, North Goa',
+        stars: 5, rating: 4.9, reviewsCount: 1420, type: 'Resort', ribbon: 'BESTSELLER', flash: true,
+        price: 6899, oldPrice: 9499, roomsLeft: 2, photosCount: 28,
+        img: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=900&q=80',
+        gallery: [
+          'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1582719508461-905c673771fd?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=900&q=80'
+        ],
+        amenities: ['Pool', 'Spa', 'Free Breakfast', 'Beach Access', 'Couple Friendly', 'Wi-Fi'],
+        perks: ['Free Cancellation till 24h prior', 'Welcome Goan Mocktail & Breakfast'],
+        description: 'Steps from Candolim golden sands featuring an ocean-facing infinity pool, sunset cabanas, and coastal fine dining.',
+        reviews: [
+          { user: 'Rohan Mehta', rating: 5, date: 'Nov 2026', text: 'Infinity pool overlooking the Arabian Sea is surreal. Breakfast spread was phenomenal.' },
+          { user: 'Sneha Kapoor', rating: 5, date: 'Oct 2026', text: 'Super clean suites and instant check-in via BookMyTrip e-voucher.' }
+        ]
+      },
+      {
+        id: 'H102', name: 'Suryagarh Royal Heritage Haveli', city: 'Jaipur', locality: 'Civil Lines, Pink City',
+        stars: 5, rating: 4.9, reviewsCount: 980, type: 'Heritage Palace', ribbon: 'ROYAL PICK', flash: true,
+        price: 7499, oldPrice: 10999, roomsLeft: 3, photosCount: 34,
+        img: 'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=900&q=80',
+        gallery: [
+          'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1564501049412-61c2a3083791?auto=format&fit=crop&w=900&q=80'
+        ],
+        amenities: ['Pool', 'Spa', 'Free Breakfast', 'Heritage Walk', 'Couple Friendly'],
+        perks: ['Complimentary Evening Folk Music & High Tea', 'Free Cancellation'],
+        description: 'Hand-carved sandstone courtyards, royal Rajasthani hospitality, and candlelit rooftop dining overlooking Nahargarh Fort.',
+        reviews: [
+          { user: 'Vikramaditya Rao', rating: 5, date: 'Nov 2026', text: 'Feels like living inside a royal palace. Courtyard dinner was unforgettable.' }
+        ]
+      },
+      {
+        id: 'H103', name: 'Pichola Lakefront Palace & Suites', city: 'Udaipur', locality: 'Hanuman Ghat, Lake Pichola',
+        stars: 5, rating: 4.9, reviewsCount: 1150, type: 'Heritage Palace', ribbon: 'TOP RATED', flash: false,
+        price: 8999, oldPrice: 12499, roomsLeft: 2, photosCount: 31,
+        img: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=900&q=80',
+        gallery: [
+          'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=900&q=80'
+        ],
+        amenities: ['Pool', 'Spa', 'Free Breakfast', 'Lake View', 'Couple Friendly'],
+        perks: ['Private Sunset Boat Transfer', 'Breakfast Included'],
+        description: 'Panoramic Lake Pichola and City Palace views with private marble jharokha balconies and infinity plunge pools.',
+        reviews: [
+          { user: 'Ananya Desai', rating: 5, date: 'Nov 2026', text: 'Waking up to Lake Pichola right outside our jharokha window was magical.' }
+        ]
+      },
+      {
+        id: 'H104', name: 'The Sabarmati Grand Luxury Hotel', city: 'Ahmedabad', locality: 'SG Highway & Riverfront',
+        stars: 5, rating: 4.8, reviewsCount: 860, type: 'Business Hotel', ribbon: 'FLASH DEAL', flash: true,
+        price: 4599, oldPrice: 6499, roomsLeft: 4, photosCount: 22,
+        img: 'https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?auto=format&fit=crop&w=900&q=80',
+        gallery: [
+          'https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=900&q=80'
+        ],
+        amenities: ['Pool', 'Spa', 'Free Breakfast', 'Gym', 'Wi-Fi', 'Couple Friendly'],
+        perks: ['Complimentary Airport Transfer', 'Gujarati & Continental Buffet'],
+        description: 'Contemporary architectural landmark on SG Highway offering soundproofed executive suites, rooftop pool, and gourmet dining.',
+        reviews: [
+          { user: 'Manav Patel', rating: 5, date: 'Nov 2026', text: 'Best 5-star stay in Ahmedabad. Seamless service and great food.' }
+        ]
+      },
+      {
+        id: 'H105', name: 'Marine Crown Sea-View Boutique', city: 'Mumbai', locality: 'Colaba Causeway, South Mumbai',
+        stars: 4, rating: 4.7, reviewsCount: 1310, type: 'Boutique Hotel', ribbon: 'PRIME LOCATION', flash: false,
+        price: 6299, oldPrice: 8299, roomsLeft: 3, photosCount: 19,
+        img: 'https://images.unsplash.com/photo-1578683010236-d716f9a3f461?auto=format&fit=crop&w=900&q=80',
+        gallery: [
+          'https://images.unsplash.com/photo-1578683010236-d716f9a3f461?auto=format&fit=crop&w=900&q=80'
+        ],
+        amenities: ['Free Breakfast', 'Wi-Fi', 'Sea View', 'Couple Friendly'],
+        perks: ['2 Mins Walk to Gateway of India', 'Free Cancellation'],
+        description: 'Art-deco inspired boutique sanctuary minutes from Marine Drive and Gateway of India with curated city concierge.',
+        reviews: [
+          { user: 'Kabir Malhotra', rating: 5, date: 'Oct 2026', text: 'Unbeatable Colaba location and super plush bedding.' }
+        ]
+      },
+      {
+        id: 'H106', name: 'Himalayan Cedar & Snow Chalets', city: 'Manali', locality: 'Old Manali Valley Road',
+        stars: 4, rating: 4.8, reviewsCount: 740, type: 'Resort', ribbon: 'WINTER FAVORITE', flash: true,
+        price: 3899, oldPrice: 5599, roomsLeft: 2, photosCount: 25,
+        img: 'https://images.unsplash.com/photo-1518733057094-95b53143d2a7?auto=format&fit=crop&w=900&q=80',
+        gallery: [
+          'https://images.unsplash.com/photo-1518733057094-95b53143d2a7?auto=format&fit=crop&w=900&q=80'
+        ],
+        amenities: ['Spa', 'Free Breakfast', 'Mountain View', 'Bonfire', 'Couple Friendly'],
+        perks: ['Heated Pinewood Rooms & Evening Bonfire', 'Breakfast Included'],
+        description: 'Warm cedarwood luxury chalets nestled in apple orchards with unobstructed views of snow-capped Rohtang peaks.',
+        reviews: [
+          { user: 'Pranav Joshi', rating: 5, date: 'Nov 2026', text: 'Snowy peaks right from our balcony and cozy bonfire nights!' }
+        ]
+      },
+      {
+        id: 'H107', name: 'Cubbon Park Terrace Suites', city: 'Bengaluru', locality: 'MG Road & Lavelle Road',
+        stars: 5, rating: 4.7, reviewsCount: 910, type: 'Business Hotel', ribbon: 'WORKATION PRO', flash: false,
+        price: 5199, oldPrice: 7199, roomsLeft: 5, photosCount: 20,
+        img: 'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=900&q=80',
+        gallery: [
+          'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=900&q=80'
+        ],
+        amenities: ['Pool', 'Free Breakfast', 'Wi-Fi', 'Gym', 'Couple Friendly'],
+        perks: ['1 Gbps Dedicated Fiber Wi-Fi', 'Late Checkout till 2 PM'],
+        description: 'Lush biophilic luxury suites in central Bengaluru with rooftop lap pool, craft coffee bar, and ergonomic workspaces.',
+        reviews: [
+          { user: 'Divya Nair', rating: 5, date: 'Oct 2026', text: 'Ideal for business + weekend leisure right next to UB City.' }
+        ]
+      },
+      {
+        id: 'H108', name: 'The Imperial Aerocity Pavilion', city: 'Delhi NCR', locality: 'Aerocity Hospitality District',
+        stars: 5, rating: 4.8, reviewsCount: 1580, type: 'Business Hotel', ribbon: 'AIRPORT LUXURY', flash: true,
+        price: 5799, oldPrice: 7999, roomsLeft: 4, photosCount: 27,
+        img: 'https://images.unsplash.com/photo-1564501049412-61c2a3083791?auto=format&fit=crop&w=900&q=80',
+        gallery: [
+          'https://images.unsplash.com/photo-1564501049412-61c2a3083791?auto=format&fit=crop&w=900&q=80'
+        ],
+        amenities: ['Pool', 'Spa', 'Free Breakfast', 'Wi-Fi', 'Couple Friendly'],
+        perks: ['5 Mins from IGI Terminal 3', '24-Hour Check-In Flexibility'],
+        description: 'Grand diplomatic-grade luxury 5 minutes from IGI Airport featuring temperature-controlled pool and award-winning dining.',
+        reviews: [
+          { user: 'Siddharth Verma', rating: 5, date: 'Nov 2026', text: 'Effortless transit luxury with world-class breakfast buffet.' }
+        ]
+      },
+      {
+        id: 'H109', name: 'Palolem Lagoon Eco-Villas', city: 'Goa', locality: 'Palolem Cove, South Goa',
+        stars: 4, rating: 4.8, reviewsCount: 630, type: 'Resort', ribbon: 'COUPLE CHOICE', flash: false,
+        price: 4499, oldPrice: 6199, roomsLeft: 3, photosCount: 21,
+        img: 'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=900&q=80',
+        gallery: [
+          'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=900&q=80'
+        ],
+        amenities: ['Pool', 'Free Breakfast', 'Couple Friendly', 'Wi-Fi'],
+        perks: ['Private Kayaking & Lagoon Deck', 'Free Cancellation'],
+        description: 'Serene South Goa palm-fringed villas overlooking a tranquil backwater lagoon just 150m from Palolem beach.',
+        reviews: [
+          { user: 'Neha Kulkarni', rating: 5, date: 'Oct 2026', text: 'Peaceful South Goa gem—loved the private deck and fresh seafood.' }
+        ]
+      },
+      {
+        id: 'H110', name: 'Amer Fort Courtyard Boutique', city: 'Jaipur', locality: 'Amer Road, Jaipur',
+        stars: 4, rating: 4.6, reviewsCount: 540, type: 'Boutique Hotel', ribbon: 'VALUE GEM', flash: true,
+        price: 3199, oldPrice: 4699, roomsLeft: 5, photosCount: 16,
+        img: 'https://images.unsplash.com/photo-1596436889106-be35e843f974?auto=format&fit=crop&w=900&q=80',
+        gallery: [
+          'https://images.unsplash.com/photo-1596436889106-be35e843f974?auto=format&fit=crop&w=900&q=80'
+        ],
+        amenities: ['Pool', 'Free Breakfast', 'Couple Friendly'],
+        perks: ['Rooftop Amer Fort Illumination View', 'Breakfast Included'],
+        description: 'Intimate heritage-styled boutique hotel with frescoed walls, plunge pool, and panoramic views of illuminated Amer Fort.',
+        reviews: [
+          { user: 'Aakash Jain', rating: 5, date: 'Sep 2026', text: 'Great value for money with stunning fort views at night.' }
+        ]
+      },
+      {
+        id: 'H111', name: 'Kankaria Heritage Courtyard Inn', city: 'Ahmedabad', locality: 'Navrangpura, Central Ahmedabad',
+        stars: 3, rating: 4.5, reviewsCount: 490, type: 'Boutique Hotel', ribbon: 'SMART SAVER', flash: false,
+        price: 2399, oldPrice: 3299, roomsLeft: 6, photosCount: 14,
+        img: 'https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=900&q=80',
+        gallery: [
+          'https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=900&q=80'
+        ],
+        amenities: ['Free Breakfast', 'Wi-Fi', 'Couple Friendly'],
+        perks: ['10 Mins from Sabarmati Ashram', 'Instant Confirmation'],
+        description: 'Warm, modern boutique stay in the heart of Ahmedabad with Gujarati breakfast thali and easy metro connectivity.',
+        reviews: [
+          { user: 'Harshil Shah', rating: 4, date: 'Nov 2026', text: 'Spotless rooms, friendly staff, and right near Law Garden.' }
+        ]
+      },
+      {
+        id: 'H112', name: 'Fateh Sagar Hilltop Retreat', city: 'Udaipur', locality: 'Fateh Sagar Lake Drive',
+        stars: 4, rating: 4.7, reviewsCount: 670, type: 'Resort', ribbon: 'SCENIC PICK', flash: true,
+        price: 4799, oldPrice: 6799, roomsLeft: 3, photosCount: 23,
+        img: 'https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=900&q=80',
+        gallery: [
+          'https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=900&q=80'
+        ],
+        amenities: ['Pool', 'Spa', 'Free Breakfast', 'Couple Friendly'],
+        perks: ['Aravalli Hills Infinity Pool', 'Free Cancellation'],
+        description: 'Elevated Aravalli hilltop sanctuary overlooking Fateh Sagar Lake with sunset terrace dining and Ayurvedic spa.',
+        reviews: [
+          { user: 'Meera Joshi', rating: 5, date: 'Oct 2026', text: 'Sunset from the hilltop pool is pure magic.' }
+        ]
+      },
+      {
+        id: 'H113', name: 'Bandra West Sunset Loft Hotel', city: 'Mumbai', locality: 'Carter Road, Bandra West',
+        stars: 4, rating: 4.6, reviewsCount: 820, type: 'Boutique Hotel', ribbon: 'TRENDING', flash: false,
+        price: 5499, oldPrice: 7299, roomsLeft: 4, photosCount: 18,
+        img: 'https://images.unsplash.com/photo-1595576508898-0ad5c879a061?auto=format&fit=crop&w=900&q=80',
+        gallery: [
+          'https://images.unsplash.com/photo-1595576508898-0ad5c879a061?auto=format&fit=crop&w=900&q=80'
+        ],
+        amenities: ['Free Breakfast', 'Wi-Fi', 'Couple Friendly'],
+        perks: ['Steps from Carter Road Promenade', 'Artisan Cafe Access'],
+        description: 'Chic designer lofts in Bandra West surrounded by Mumbai’s best cafes, sea promenade, and boutique studios.',
+        reviews: [
+          { user: 'Tanvi Rao', rating: 5, date: 'Nov 2026', text: 'Loved the aesthetic interiors and walking distance to Carter Road.' }
+        ]
+      },
+      {
+        id: 'H114', name: 'Solang Valley Alpine Glass Villa', city: 'Manali', locality: 'Solang Nala Road',
+        stars: 5, rating: 4.9, reviewsCount: 510, type: 'Resort', ribbon: 'BUCKET LIST', flash: true,
+        price: 6499, oldPrice: 8999, roomsLeft: 2, photosCount: 26,
+        img: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=80',
+        gallery: [
+          'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=80'
+        ],
+        amenities: ['Spa', 'Free Breakfast', 'Couple Friendly', 'Wi-Fi'],
+        perks: ['Floor-to-Ceiling Glacier Glass Walls', 'Gourmet Dinner & Breakfast'],
+        description: 'Architectural heated glass-front luxury suites facing Solang Valley glaciers with private outdoor jacuzzi.',
+        reviews: [
+          { user: 'Karan Bedi', rating: 5, date: 'Nov 2026', text: 'Watching snowfall through the heated glass wall was a 10/10 memory.' }
+        ]
+      }
+    ];
+
+    // ---------- DATASET: 8 DOMESTIC FLIGHTS ----------
+    const FLIGHTS = [
+      { id: 'F201', airline: 'IndiGo', code: '6E-514', badgeBg: 'bg-blue-600', dep: '06:45', arr: '08:25', duration: '1h 40m', stops: 'Non-Stop', price: 3899, seatsLeft: 5, aircraft: 'Airbus A321neo' },
+      { id: 'F202', airline: 'Vistara', code: 'UK-942', badgeBg: 'bg-purple-800', dep: '09:15', arr: '11:05', duration: '1h 50m', stops: 'Non-Stop', price: 4799, seatsLeft: 3, aircraft: 'Airbus A320neo' },
+      { id: 'F203', airline: 'Air India', code: 'AI-618', badgeBg: 'bg-red-600', dep: '12:30', arr: '14:15', duration: '1h 45m', stops: 'Non-Stop', price: 4299, seatsLeft: 7, aircraft: 'Airbus A320' },
+      { id: 'F204', airline: 'Akasa Air', code: 'QP-1308', badgeBg: 'bg-orange-600', dep: '15:40', arr: '17:20', duration: '1h 40m', stops: 'Non-Stop', price: 3599, seatsLeft: 4, aircraft: 'Boeing 737 MAX' },
+      { id: 'F205', airline: 'IndiGo', code: '6E-782', badgeBg: 'bg-blue-600', dep: '18:10', arr: '21:35', duration: '3h 25m', stops: '1 Stop', price: 3199, seatsLeft: 9, aircraft: 'Airbus A320neo' },
+      { id: 'F206', airline: 'Vistara', code: 'UK-810', badgeBg: 'bg-purple-800', dep: '20:25', arr: '22:10', duration: '1h 45m', stops: 'Non-Stop', price: 5199, seatsLeft: 2, aircraft: 'Airbus A321neo' }
+    ];
+
+    // ---------- DATASET: 6 HOLIDAY PACKAGES ----------
+    const HOLIDAYS = [
+      {
+        id: 'P301', title: 'Royal Rajasthan: Jaipur & Udaipur', theme: 'Heritage', duration: '5N / 6D', tag: 'LONG',
+        price: 21999, oldPrice: 28999, rating: 4.9,
+        img: 'https://images.unsplash.com/photo-1599661046289-e31897846e41?auto=format&fit=crop&w=900&q=80',
+        inclusions: ['Return Flights', '5★ Heritage Hotels', 'Private AC SUV', 'Daily Breakfast'],
+        itinerary: ['Day 1: Arrival in Jaipur & Chokhi Dhani Cultural Dinner', 'Day 2: Amer Fort, Hawa Mahal & City Palace Tour', 'Day 3: Scenic Drive to Udaipur via Pushkar', 'Day 4: Lake Pichola Sunset Cruise & Jagdish Temple', 'Day 5: Sajjangarh Monsoon Palace & Local Markets', 'Day 6: Departure with Royal Souvenirs']
+      },
+      {
+        id: 'P302', title: 'Goa Luxe Beach & Yacht Escape', theme: 'Beach', duration: '3N / 4D', tag: 'SHORT',
+        price: 15499, oldPrice: 20499, rating: 4.8,
+        img: 'https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=900&q=80',
+        inclusions: ['Return Flights', '4★ Beach Resort', 'Mandovi Sunset Cruise', 'Airport Transfers'],
+        itinerary: ['Day 1: Goa Arrival, Candolim Beach & Sunset Shack Dinner', 'Day 2: North Goa Forts, Baga & Mandovi Yacht Cruise', 'Day 3: South Goa Palolem Cove & Old Goa Churches', 'Day 4: Leisure Breakfast & Airport Drop']
+      },
+      {
+        id: 'P303', title: 'Manali & Solang Snow Adventure', theme: 'Mountains', duration: '4N / 5D', tag: 'LONG',
+        price: 16999, oldPrice: 22999, rating: 4.9,
+        img: 'https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=900&q=80',
+        inclusions: ['Volvo / Flight Transfer', 'Alpine Chalet Stay', 'Solang Snow Pass', 'Breakfast & Dinner'],
+        itinerary: ['Day 1: Arrival in Manali & Mall Road Cafe Hopping', 'Day 2: Solang Valley Snow Activities & Atal Tunnel', 'Day 3: Kullu River Rafting & Naggar Castle', 'Day 4: Hadimba Temple & Vashisht Hot Springs', 'Day 5: Departure']
+      },
+      {
+        id: 'P304', title: 'Kerala Munnar & Alleppey Houseboat', theme: 'Nature', duration: '4N / 5D', tag: 'LONG',
+        price: 19499, oldPrice: 25499, rating: 4.8,
+        img: 'https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?auto=format&fit=crop&w=900&q=80',
+        inclusions: ['Return Flights', 'Tea Estate Resort', 'Private Houseboat', 'All Houseboat Meals'],
+        itinerary: ['Day 1: Kochi Arrival & Drive to Munnar Mist Hills', 'Day 2: Eravikulam National Park & Tea Museum', 'Day 3: Alleppey Luxury Backwater Houseboat Stay', 'Day 4: Fort Kochi Heritage Walk & Kathakali Show', 'Day 5: Departure']
+      },
+      {
+        id: 'P305', title: 'Rann of Kutch White Desert Glamping', theme: 'Heritage', duration: '3N / 4D', tag: 'SHORT',
+        price: 14299, oldPrice: 18999, rating: 4.8,
+        img: 'https://images.unsplash.com/photo-1587474260584-136574528ed5?auto=format&fit=crop&w=900&q=80',
+        inclusions: ['Luxury AC Swiss Tent', 'All Kutchi Meals', 'Full-Moon Rann Safari', 'Folk Cultural Nights'],
+        itinerary: ['Day 1: Bhuj Arrival & Tent City Check-In', 'Day 2: Sunset at White Rann & Kalo Dungar', 'Day 3: Mandvi Beach & Handicraft Village Tour', 'Day 4: Departure']
+      },
+      {
+        id: 'P306', title: 'Andaman Havelock Coral Paradise', theme: 'Beach', duration: '5N / 6D', tag: 'LONG',
+        price: 26999, oldPrice: 34999, rating: 4.9,
+        img: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=80',
+        inclusions: ['Return Flights', 'Beachfront Villas', 'Makruzz Cruise', 'Scuba / Snorkel Pass'],
+        itinerary: ['Day 1: Port Blair & Cellular Jail Light Show', 'Day 2: Luxury Ferry to Havelock & Radhanagar Beach', 'Day 3: Elephant Beach Coral Snorkeling', 'Day 4: Neil Island Natural Bridge', 'Day 5: Return to Port Blair Shopping', 'Day 6: Departure']
+      }
+    ];
+
+    // ---------- PROMO CODES ----------
+    const PROMO_CODES = {
+      'BMTFIRST': { type: 'percent', value: 25, max: 4500, label: '25% New User Discount' },
+      'UPI500':   { type: 'flat', value: 500, max: 500, label: '₹500 Instant UPI Cashback' },
+      'FLIGHT20': { type: 'percent', value: 20, max: 2500, label: '20% Domestic Wings Offer' },
+      'ROYAL15':  { type: 'percent', value: 15, max: 3500, label: '15% Heritage Privilege' }
+    };
+
+    // ---------- APP STATE ----------
+    let state = {
+      activeTab: 'hotels',
+      rooms: 1,
+      adults: 2,
+      children: 0,
+      stayTag: 'Couple Friendly',
+      nights: 2,
+      quickChips: new Set(),
+      flightStopFilter: 'ALL',
+      wishlist: JSON.parse(localStorage.getItem('bmt_wishlist') || '[]'),
+      bookings: JSON.parse(localStorage.getItem('bmt_bookings') || '[]'),
+      user: JSON.parse(localStorage.getItem('bmt_user') || 'null'),
+      activeCheckout: null,
+      appliedPromo: null,
+      selectedFlight: null,
+      selectedSeats: []
+    };
+
+    // ---------- INITIALIZATION ----------
+    document.addEventListener('DOMContentLoaded', () => {
+      initDates();
+      renderDestinations();
+      renderCityDropdown('');
+      renderHotels();
+      renderFlights();
+      renderHolidays();
+      syncBadges();
+      startFlashCountdown();
+
+      window.addEventListener('scroll', () => {
+        const nav = document.getElementById('mainNavbar');
+        if (window.scrollY > 20) nav.classList.add('scrolled');
+        else nav.classList.remove('scrolled');
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('#hotelCityInput') && !e.target.closest('#cityAutocomplete')) {
+          document.getElementById('cityAutocomplete').classList.add('hidden');
+        }
+        if (!e.target.closest('#guestsPopover') && !e.target.closest('[onclick="toggleGuestsPopover()"]')) {
+          document.getElementById('guestsPopover').classList.add('hidden');
+        }
+      });
+    });
+
+    function initDates() {
+      const today = new Date();
+      const d1 = new Date(today); d1.setDate(today.getDate() + 3);
+      const d2 = new Date(today); d2.setDate(today.getDate() + 5);
+      const fmt = (d) => d.toISOString().split('T')[0];
+
+      const ci = document.getElementById('checkInInput');
+      const co = document.getElementById('checkOutInput');
+      const fd = document.getElementById('flightDateInput');
+
+      ci.min = fmt(today);
+      ci.value = fmt(d1);
+      co.min = fmt(d1);
+      co.value = fmt(d2);
+      fd.min = fmt(today);
+      fd.value = fmt(d1);
+      updateStayNights();
+    }
+
+    function updateStayNights() {
+      const ciVal = document.getElementById('checkInInput').value;
+      const coVal = document.getElementById('checkOutInput').value;
+      const d1 = new Date(ciVal);
+      let d2 = new Date(coVal);
+      if (d2 <= d1) {
+        d2 = new Date(d1);
+        d2.setDate(d1.getDate() + 1);
+        document.getElementById('checkOutInput').value = d2.toISOString().split('T')[0];
+      }
+      const diff = Math.max(1, Math.round((d2 - d1) / (1000 * 60 * 60 * 24)));
+      state.nights = diff;
+      document.getElementById('nightsBadge').textContent = `${diff} Night${diff > 1 ? 's' : ''}`;
+      const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+      document.getElementById('checkInDay').textContent = days[d1.getDay()];
+      document.getElementById('checkOutDay').textContent = days[d2.getDay()];
+    }
+
+    function startFlashCountdown() {
+      let totalSeconds = 4 * 3600 + 38 * 60 + 19;
+      setInterval(() => {
+        if (totalSeconds > 0) totalSeconds--;
+        const h = String(Math.floor(totalSeconds / 3600)).padStart(2, '0');
+        const m = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0');
+        const s = String(totalSeconds % 60).padStart(2, '0');
+        const el = document.getElementById('flashCountdown');
+        if (el) el.textContent = `${h}h : ${m}m : ${s}s`;
+      }, 1000);
+    }
+
+    // ---------- NAVIGATION & SERVICE TABS ----------
+    function switchServiceTab(tab) {
+      state.activeTab = tab;
+
+      // Update Navbar Pills
+      document.querySelectorAll('.nav-pill').forEach(btn => {
+        const isMatch = btn.dataset.nav === tab;
+        btn.className = isMatch
+          ? 'nav-pill active-nav flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition-all bg-white text-blue-700 shadow-sm'
+          : 'nav-pill flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all';
+      });
+
+      // Update Dock Tabs
+      document.querySelectorAll('.dock-tab').forEach(btn => {
+        const isMatch = btn.dataset.dockTab === tab;
+        btn.className = isMatch
+          ? 'dock-tab active-dock-tab flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-gradient-to-r from-blue-600 to-cyan-500 text-white shadow-lg shadow-blue-600/30 transition cursor-pointer'
+          : 'dock-tab flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:text-white hover:bg-white/10 transition cursor-pointer';
+      });
+
+      // Show Dock Panel
+      document.querySelectorAll('.service-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`panel-${tab}`).classList.remove('hidden');
+
+      // Show Workspace
+      document.querySelectorAll('.workspace-view').forEach(w => w.classList.add('hidden'));
+      if (tab === 'flights') {
+        document.getElementById('workspace-flights').classList.remove('hidden');
+        renderFlights();
+      } else if (tab === 'holidays') {
+        document.getElementById('workspace-holidays').classList.remove('hidden');
+        renderHolidays();
+      } else {
+        document.getElementById('workspace-hotels').classList.remove('hidden');
+      }
+    }
+
+    function scrollToSection(id) {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function toggleMobileDrawer() {
+      document.getElementById('mobileDrawer').classList.toggle('hidden');
+    }
+
+    function focusDestinationSearch() {
+      switchServiceTab('hotels');
+      scrollToSection('dockSection');
+      setTimeout(() => {
+        const input = document.getElementById('hotelCityInput');
+        input.focus();
+        input.select();
+        showCityDropdown();
+      }, 300);
+    }
+
+    // ---------- CITY AUTOCOMPLETE & VOICE SEARCH ----------
+    function showCityDropdown() {
+      document.getElementById('cityAutocomplete').classList.remove('hidden');
+    }
+
+    function filterCityDropdown(query) {
+      showCityDropdown();
+      const q = query.trim().toLowerCase();
+      const list = document.getElementById('cityDropdownList');
+      const matches = DESTINATIONS.filter(d => d.city.toLowerCase().includes(q) || d.tag.toLowerCase().includes(q));
+      list.innerHTML = (matches.length ? matches : DESTINATIONS).map(d => `
+        <button type="button" onclick="selectCity('${d.city}', '${d.tag}')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-blue-50 text-left transition cursor-pointer">
+          <div class="flex items-center gap-2.5">
+            <img src="${d.img}" alt="${d.city}" class="w-9 h-9 rounded-lg object-cover" />
+            <div>
+              <p class="text-sm font-bold text-slate-900">${d.city}</p>
+              <p class="text-[11px] text-slate-500">${d.tag}</p>
+            </div>
+          </div>
+          <span class="text-xs font-extrabold text-blue-600">${d.stays}</span>
+        </button>
+      `).join('');
+    }
+
+    function selectCity(city, tag) {
+      document.getElementById('hotelCityInput').value = city;
+      document.getElementById('hotelCitySub').textContent = `India • ${tag || 'Verified Stays'}`;
+      document.getElementById('cityAutocomplete').classList.add('hidden');
+      renderHotels();
+    }
+
+    function startVoiceSearch() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const btn = document.getElementById('voiceSearchBtn');
+      if (!SpeechRecognition) {
+        showToast('Voice Search simulated: Selected "Udaipur"', 'info');
+        selectCity('Udaipur', 'Lakefront Luxury');
+        return;
+      }
+      const recognition = new SpeechRecognition();
+      recognition.lang = 'en-IN';
+      btn.classList.add('mic-listening');
+      btn.innerHTML = '<span>🎙️</span> Listening...';
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        document.getElementById('hotelCityInput').value = transcript;
+        showToast(`Voice captured: "${transcript}"`, 'success');
+        renderHotels();
+      };
+      recognition.onerror = () => showToast('Could not hear clearly. Try typing a city!', 'info');
+      recognition.onend = () => {
+        btn.classList.remove('mic-listening');
+        btn.innerHTML = '<span>🎙️</span> Voice';
+      };
+      recognition.start();
+    }
+
+    // ---------- GUESTS POPOVER ----------
+    function toggleGuestsPopover() {
+      document.getElementById('guestsPopover').classList.toggle('hidden');
+    }
+
+    function adjustGuests(key, delta) {
+      const limits = { rooms: [1, 6], adults: [1, 16], children: [0, 8] };
+      const next = state[key] + delta;
+      if (next >= limits[key][0] && next <= limits[key][1]) {
+        state[key] = next;
+        document.getElementById('countRooms').textContent = state.rooms;
+        document.getElementById('countAdults').textContent = state.adults;
+        document.getElementById('countChildren').textContent = state.children;
+        updateGuestsLabel();
+      }
+    }
+
+    function setStayTag(tag) {
+      state.stayTag = tag;
+      updateGuestsLabel();
+    }
+
+    function updateGuestsLabel() {
+      const childPart = state.children > 0 ? `, ${state.children} Kid${state.children > 1 ? 's' : ''}` : '';
+      document.getElementById('guestsSummaryMain').textContent = `${state.rooms} Room${state.rooms > 1 ? 's' : ''}, ${state.adults} Adult${state.adults > 1 ? 's' : ''}${childPart}`;
+      document.getElementById('guestsSummarySub').textContent = state.stayTag;
+    }
+
+    // ---------- QUICK FILTER CHIPS ----------
+    function toggleQuickChip(btn, value) {
+      if (state.quickChips.has(value)) {
+        state.quickChips.delete(value);
+        btn.classList.remove('bg-blue-600', 'text-white', 'border-blue-600');
+        btn.classList.add('bg-slate-100', 'text-slate-700');
+      } else {
+        state.quickChips.add(value);
+        btn.classList.remove('bg-slate-100', 'text-slate-700');
+        btn.classList.add('bg-blue-600', 'text-white', 'border-blue-600');
+      }
+      renderHotels();
+    }
+
+    function executeHotelSearch() {
+      renderHotels();
+      scrollToSection('catalogSection');
+    }
+
+    function resetAllHotelFilters() {
+      document.getElementById('hotelCityInput').value = '';
+      document.getElementById('hotelCitySub').textContent = 'All India • 14 Handpicked Luxury Properties';
+      document.getElementById('sidebarSearchInput').value = '';
+      document.getElementById('maxPriceSlider').value = 25000;
+      document.getElementById('priceSliderLabel').textContent = '₹25,000';
+      document.getElementById('surgeToggle').checked = false;
+      document.querySelectorAll('.star-filter, .type-filter, .amenity-filter').forEach(cb => cb.checked = false);
+      state.quickChips.clear();
+      document.querySelectorAll('.quick-chip').forEach(b => {
+        b.classList.remove('bg-blue-600', 'text-white', 'border-blue-600');
+        b.classList.add('bg-slate-100', 'text-slate-700');
+      });
+      renderHotels();
+    }
+
+    // ---------- RENDER POPULAR DESTINATIONS ----------
+    function renderDestinations() {
+      const grid = document.getElementById('destinationsGrid');
+      grid.innerHTML = DESTINATIONS.map(d => `
+        <button onclick="selectCity('${d.city}', '${d.tag}'); scrollToSection('catalogSection')"
+          class="group relative h-44 rounded-2xl overflow-hidden text-left shadow-card hover:shadow-card-hover transition-all duration-300 cursor-pointer">
+          <img src="${d.img}" alt="${d.city}" class="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
+          <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/35 to-transparent"></div>
+          <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-white/20 backdrop-blur-md text-[10px] font-bold text-white border border-white/20">${d.stays}</span>
+          <div class="absolute bottom-3 left-3 right-3 text-white">
+            <h3 class="font-display font-bold text-base leading-tight">${d.city}</h3>
+            <p class="text-[10px] text-slate-300 truncate">${d.tag}</p>
+            <p class="text-[11px] font-extrabold text-cyan-300 mt-1">From ₹${d.startPrice.toLocaleString('en-IN')}</p>
+          </div>
+        </button>
+      `).join('');
+    }
+
+    // ---------- RENDER HOTELS ----------
+    function getNightlyPrice(basePrice) {
+      const surge = document.getElementById('surgeToggle')?.checked;
+      return surge ? Math.round(basePrice * 1.12) : basePrice;
+    }
+
+    function renderHotels() {
+      const cityQuery = (document.getElementById('hotelCityInput').value || '').trim().toLowerCase();
+      const sideQuery = (document.getElementById('sidebarSearchInput').value || '').trim().toLowerCase();
+      const maxPrice = Number(document.getElementById('maxPriceSlider').value);
+      const selectedStars = Array.from(document.querySelectorAll('.star-filter:checked')).map(c => Number(c.value));
+      const selectedTypes = Array.from(document.querySelectorAll('.type-filter:checked')).map(c => c.value);
+      const selectedAmenities = Array.from(document.querySelectorAll('.amenity-filter:checked')).map(c => c.value);
+      const sortBy = document.getElementById('hotelSortSelect').value;
+
+      let filtered = HOTELS.filter(h => {
+        const effPrice = getNightlyPrice(h.price);
+        if (effPrice > maxPrice) return false;
+        if (cityQuery && !(h.city.toLowerCase().includes(cityQuery) || h.name.toLowerCase().includes(cityQuery) || h.locality.toLowerCase().includes(cityQuery))) return false;
+        if (sideQuery && !(h.name.toLowerCase().includes(sideQuery) || h.locality.toLowerCase().includes(sideQuery) || h.city.toLowerCase().includes(sideQuery))) return false;
+        if (selectedStars.length && !selectedStars.includes(h.stars)) return false;
+        if (selectedTypes.length && !selectedTypes.includes(h.type)) return false;
+        if (selectedAmenities.length && !selectedAmenities.every(a => h.amenities.includes(a))) return false;
+
+        // Quick chips
+        for (const chip of state.quickChips) {
+          if (chip === 'flash' && !h.flash) return false;
+          if (chip === 'Heritage Palace' && h.type !== 'Heritage Palace') return false;
+          if (['Pool', 'Free Breakfast', 'Couple Friendly'].includes(chip) && !h.amenities.includes(chip)) return false;
+        }
+        return true;
+      });
+
+      if (sortBy === 'priceLow') filtered.sort((a, b) => getNightlyPrice(a.price) - getNightlyPrice(b.price));
+      if (sortBy === 'priceHigh') filtered.sort((a, b) => getNightlyPrice(b.price) - getNightlyPrice(a.price));
+      if (sortBy === 'rating') filtered.sort((a, b) => b.rating - a.rating);
+
+      const heading = document.getElementById('hotelResultsHeading');
+      heading.textContent = filtered.length
+        ? `Showing ${filtered.length} Verified Stay${filtered.length > 1 ? 's' : ''}${cityQuery ? ` matching "${document.getElementById('hotelCityInput').value}"` : ''}`
+        : 'No exact stays match those filters';
+
+      const grid = document.getElementById('hotelsGrid');
+      if (!filtered.length) {
+        grid.innerHTML = `
+          <div class="bg-white rounded-3xl border border-slate-200 p-12 text-center">
+            <p class="text-4xl mb-3">🏨</p>
+            <h3 class="font-display text-xl font-bold text-slate-900">No properties match your active filter combination</h3>
+            <p class="text-sm text-slate-500 mt-1">Try increasing your max budget slider or viewing all 14 luxury stays across India.</p>
+            <button onclick="resetAllHotelFilters()" class="mt-5 px-6 py-2.5 rounded-xl bg-blue-600 text-white font-bold text-sm cursor-pointer">Show All 14 Properties</button>
+          </div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(h => {
+        const effPrice = getNightlyPrice(h.price);
+        const effOld = getNightlyPrice(h.oldPrice);
+        const discountPct = Math.round(((effOld - effPrice) / effOld) * 100);
+        const isSaved = state.wishlist.includes(h.id);
+
+        return `
+        <article class="group bg-white rounded-3xl border border-slate-200/85 overflow-hidden shadow-card hover:shadow-card-hover transition-all duration-300 grid grid-cols-1 md:grid-cols-12">
+          <!-- Property Visual -->
+          <div class="md:col-span-5 relative min-h-[230px] overflow-hidden">
+            <img src="${h.img}" alt="${h.name}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/65 via-transparent to-slate-950/25"></div>
+
+            <!-- Ribbon -->
+            <span class="absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-[10px] font-extrabold uppercase tracking-wider shadow-md">
+              ${h.ribbon}
+            </span>
+
+            <!-- Wishlist Heart -->
+            <button onclick="toggleWishlist('${h.id}')" title="Save property"
+              class="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-white/90 hover:bg-white backdrop-blur-md flex items-center justify-center text-lg shadow-md transition cursor-pointer ${isSaved ? 'text-rose-500 scale-110' : 'text-slate-400 hover:text-rose-500'}">
+              ${isSaved ? '♥' : '♡'}
+            </button>
+
+            <!-- Photo Count & Star Tag -->
+            <div class="absolute bottom-3 left-3.5 right-3.5 flex items-center justify-between text-white text-xs">
+              <span class="px-2.5 py-1 rounded-lg bg-black/55 backdrop-blur-md font-semibold">📷 ${h.photosCount} Photos</span>
+              <span class="px-2.5 py-1 rounded-lg bg-amber-400/95 text-slate-950 font-extrabold">${'★'.repeat(h.stars)} ${h.type}</span>
+            </div>
+          </div>
+
+          <!-- Property Details & Pricing -->
+          <div class="md:col-span-7 p-5 sm:p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <h3 onclick="openHotelDetail('${h.id}')" class="font-display text-lg sm:text-xl font-bold text-slate-900 group-hover:text-blue-700 transition cursor-pointer">${h.name}</h3>
+                  <p class="text-xs font-semibold text-slate-500 mt-0.5 flex items-center gap-1.5">
+                    <span class="text-blue-600">📍</span> ${h.locality} • <span class="text-slate-800 font-bold">${h.city}</span>
+                  </p>
+                </div>
+
+                <!-- Rating Pill -->
+                <div class="text-right shrink-0">
+                  <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-emerald-600 text-white font-extrabold text-xs shadow-sm">
+                    <span>${h.rating}</span><span class="text-[10px]">★</span>
+                  </div>
+                  <p class="text-[10px] font-bold text-slate-400 mt-1">${h.reviewsCount} reviews</p>
+                </div>
+              </div>
+
+              <!-- Amenity Chips -->
+              <div class="mt-3 flex flex-wrap gap-1.5">
+                ${h.amenities.slice(0, 5).map(a => `<span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-semibold">${a}</span>`).join('')}
+              </div>
+
+              <!-- Trust Perks -->
+              <div class="mt-3 space-y-1">
+                ${h.perks.map(p => `<p class="text-xs font-semibold text-emerald-700 flex items-center gap-1.5"><span>✓</span> ${p}</p>`).join('')}
+              </div>
+            </div>
+
+            <!-- Bottom Price & CTA Bar -->
+            <div class="mt-4 pt-3.5 border-t border-slate-100 flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-rose-50 text-rose-600 text-[10px] font-extrabold">
+                  🔥 Only ${h.roomsLeft} rooms left at this rate
+                </span>
+                <div class="flex items-baseline gap-2 mt-1">
+                  <span class="font-display text-2xl font-bold text-slate-900">₹${effPrice.toLocaleString('en-IN')}</span>
+                  <span class="text-xs text-slate-400 line-through font-semibold">₹${effOld.toLocaleString('en-IN')}</span>
+                  <span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[11px] font-extrabold">${discountPct}% OFF</span>
+                </div>
+                <p class="text-[11px] text-slate-500">per night • + taxes & GST</p>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <button onclick="openHotelDetail('${h.id}')" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold transition cursor-pointer">
+                  Compare Rooms
+                </button>
+                <button onclick="openHotelDetail('${h.id}')" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs font-extrabold shadow-md shadow-blue-600/20 transition cursor-pointer">
+                  Select Room →
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>`;
+      }).join('');
+    }
+
+    // ---------- HOTEL DETAILS & 3-TIER ROOM MODAL ----------
+    function openHotelDetail(id) {
+      const h = HOTELS.find(item => item.id === id);
+      if (!h) return;
+      const base = getNightlyPrice(h.price);
+      const tiers = [
+        { name: 'Deluxe Room Only', mult: 1.0, badge: 'Smart Value', perks: ['King Bed • City/Garden View', 'High-Speed Wi-Fi', 'Free Cancellation'] },
+        { name: 'Executive + Breakfast', mult: 1.22, badge: 'Most Popular', perks: ['Gourmet Buffet Breakfast for 2', 'Pool & Gym Access', 'Early Check-In Subject to Availability'] },
+        { name: 'Royal Suite All-Meals', mult: 1.55, badge: 'All-Inclusive', perks: ['Breakfast + Lunch + Dinner Buffet', 'Complimentary Airport Pickup', 'Spa Voucher ₹1,000'] }
+      ];
+
+      document.getElementById('hotelDetailContent').innerHTML = `
+        <div class="relative h-64 sm:h-72">
+          <img id="detailHeroImg" src="${h.img}" alt="${h.name}" class="w-full h-full object-cover" />
+          <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/30 to-transparent"></div>
+          <button onclick="closeModal('hotelDetailModal')" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-slate-900 font-extrabold shadow-lg cursor-pointer">✕</button>
+          <div class="absolute bottom-5 left-6 right-6 text-white">
+            <span class="px-2.5 py-1 rounded-full bg-blue-600 text-[10px] font-extrabold uppercase">${'★'.repeat(h.stars)} ${h.type}</span>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold mt-2">${h.name}</h2>
+            <p class="text-xs sm:text-sm text-slate-200 mt-0.5">📍 ${h.locality}, ${h.city} • Rated <strong class="text-emerald-300">${h.rating}/5</strong> (${h.reviewsCount} verified guests)</p>
+          </div>
+        </div>
+
+        <div class="p-6 sm:p-7 space-y-6">
+          <p class="text-sm text-slate-600 leading-relaxed">${h.description}</p>
+
+          <!-- 3-Tier Room Comparison -->
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-display text-lg font-bold text-slate-900">Choose Your Room Package (${state.nights} Night${state.nights > 1 ? 's' : ''}, ${state.rooms} Room${state.rooms > 1 ? 's' : ''})</h3>
+              <span class="text-xs font-bold text-blue-600">Instant Confirmation</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              ${tiers.map(t => {
+                const nightly = Math.round(base * t.mult);
+                const staySubtotal = nightly * state.nights * state.rooms;
+                return `
+                <div class="rounded-2xl border-2 ${t.badge === 'Most Popular' ? 'border-blue-600 bg-blue-50/30' : 'border-slate-200 bg-white'} p-4 flex flex-col justify-between">
+                  <div>
+                    <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${t.badge === 'Most Popular' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700'}">${t.badge}</span>
+                    <h4 class="font-display font-bold text-base text-slate-900 mt-2">${t.name}</h4>
+                    <ul class="mt-3 space-y-1.5 text-xs text-slate-600">
+                      ${t.perks.map(p => `<li class="flex items-start gap-1.5"><span class="text-emerald-600 font-bold">✓</span> ${p}</li>`).join('')}
+                    </ul>
+                  </div>
+                  <div class="mt-4 pt-3 border-t border-slate-100">
+                    <p class="font-display text-xl font-bold text-slate-900">₹${nightly.toLocaleString('en-IN')}<span class="text-xs font-normal text-slate-500">/night</span></p>
+                    <p class="text-[11px] font-semibold text-slate-500">Total: ₹${staySubtotal.toLocaleString('en-IN')} + GST</p>
+                    <button onclick="startCheckout('hotel', '${h.id}', '${t.name}', ${nightly})"
+                      class="mt-3 w-full py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white text-xs font-extrabold shadow-md transition cursor-pointer">
+                      Book This Tier →
+                    </button>
+                  </div>
+                </div>`;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Guest Reviews & Add Review -->
+          <div class="pt-4 border-t border-slate-100">
+            <h4 class="font-display font-bold text-base text-slate-900 mb-3">Verified Guest Reviews</h4>
+            <div class="space-y-2.5 mb-4">
+              ${h.reviews.map(r => `
+                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="font-bold text-slate-900">${r.user}</span>
+                    <span class="text-amber-500 font-bold">${'★'.repeat(r.rating)} • ${r.date}</span>
+                  </div>
+                  <p class="text-xs text-slate-600 mt-1">${r.text}</p>
+                </div>
+              `).join('')}
+            </div>
+            <form onsubmit="submitHotelReview(event, '${h.id}')" class="flex flex-col sm:flex-row gap-2">
+              <input id="revAuthor" type="text" required placeholder="Your Name" class="sm:w-40 px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold outline-none" />
+              <input id="revComment" type="text" required placeholder="Share your stay experience..." class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold outline-none" />
+              <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold cursor-pointer">Post Review</button>
+            </form>
+          </div>
+        </div>`;
+
+      openModal('hotelDetailModal');
+    }
+
+    function submitHotelReview(e, id) {
+      e.preventDefault();
+      const h = HOTELS.find(item => item.id === id);
+      const user = document.getElementById('revAuthor').value.trim();
+      const text = document.getElementById('revComment').value.trim();
+      if (!h || !user || !text) return;
+      h.reviews.unshift({ user, rating: 5, date: 'Just Now', text });
+      h.reviewsCount += 1;
+      showToast('Thank you! Your review has been published.', 'success');
+      openHotelDetail(id);
+      renderHotels();
+    }
+
+    // ---------- DOMESTIC FLIGHTS & 2D SEAT MAP ----------
+    function swapAirports(btn) {
+      const from = document.getElementById('flightFrom');
+      const to = document.getElementById('flightTo');
+      const temp = from.value;
+      from.value = to.value;
+      to.value = temp;
+      btn.style.transform = btn.style.transform === 'translate(-50%, -50%) rotate(180deg)'
+        ? 'translate(-50%, -50%) rotate(0deg)'
+        : 'translate(-50%, -50%) rotate(180deg)';
+      renderFlights();
+    }
+
+    function setFlightStopFilter(stop, btn) {
+      state.flightStopFilter = stop;
+      document.querySelectorAll('.flight-stop-btn').forEach(b => {
+        b.className = 'flight-stop-btn px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold cursor-pointer';
+      });
+      btn.className = 'flight-stop-btn px-3.5 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold cursor-pointer';
+      renderFlights();
+    }
+
+    function renderFlights() {
+      const from = document.getElementById('flightFrom')?.value || 'AMD';
+      let to = document.getElementById('flightTo')?.value || 'GOI';
+      if (from === to) to = from === 'GOI' ? 'BOM' : 'GOI';
+      const cabin = document.getElementById('flightCabinSelect')?.value || 'Economy';
+      const mult = cabin === 'Business' ? 2.4 : cabin === 'Premium' ? 1.45 : 1.0;
+
+      document.getElementById('flightResultsHeading').textContent = `${from} → ${to} Flights (${cabin})`;
+
+      const list = FLIGHTS.filter(f => state.flightStopFilter === 'ALL' || f.stops === state.flightStopFilter);
+      document.getElementById('flightsList').innerHTML = list.map(f => {
+        const fare = Math.round(f.price * mult);
+        return `
+        <div class="bg-white rounded-3xl border border-slate-200/85 p-5 sm:p-6 shadow-card hover:shadow-card-hover transition flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          <!-- Airline Badge -->
+          <div class="flex items-center gap-3.5 lg:w-56">
+            <div class="w-12 h-12 rounded-2xl ${f.badgeBg} text-white flex items-center justify-center font-display font-bold text-sm shadow-md">
+              ${f.code.split('-')[0]}
+            </div>
+            <div>
+              <h3 class="font-display font-bold text-base text-slate-900">${f.airline}</h3>
+              <p class="text-xs text-slate-500 font-semibold">${f.code} • ${f.aircraft}</p>
+            </div>
+          </div>
+
+          <!-- Boarding Pass Timeline -->
+          <div class="flex-1 flex items-center justify-between gap-4 max-w-md">
+            <div class="text-center">
+              <p class="font-display text-xl font-bold text-slate-900">${f.dep}</p>
+              <p class="text-xs font-extrabold text-blue-600">${from}</p>
+            </div>
+            <div class="flex-1 flex flex-col items-center">
+              <span class="text-[11px] font-bold text-slate-500">${f.duration}</span>
+              <div class="w-full flex items-center gap-1 my-1">
+                <span class="w-2 h-2 rounded-full bg-blue-600"></span>
+                <div class="flex-1 border-t-2 border-dashed border-slate-300"></div>
+                <span class="text-sm">✈️</span>
+                <div class="flex-1 border-t-2 border-dashed border-slate-300"></div>
+                <span class="w-2 h-2 rounded-full bg-orange-500"></span>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${f.stops === 'Non-Stop' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">${f.stops}</span>
+            </div>
+            <div class="text-center">
+              <p class="font-display text-xl font-bold text-slate-900">${f.arr}</p>
+              <p class="text-xs font-extrabold text-orange-600">${to}</p>
+            </div>
+          </div>
+
+          <!-- Fare & Seat Map Trigger -->
+          <div class="flex items-center justify-between lg:justify-end gap-5 pt-3 lg:pt-0 border-t lg:border-t-0 border-slate-100">
+            <div class="text-left lg:text-right">
+              <span class="text-[10px] font-extrabold text-rose-600 uppercase">${f.seatsLeft} seats left</span>
+              <p class="font-display text-2xl font-bold text-slate-900">₹${fare.toLocaleString('en-IN')}</p>
+              <p class="text-[11px] text-slate-500">per adult • 15kg bag</p>
+            </div>
+            <button onclick="openSeatMap('${f.id}', '${from}', '${to}', '${cabin}', ${fare})"
+              class="px-5 py-3 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs font-extrabold shadow-md shadow-blue-600/20 transition cursor-pointer">
+              Select Seat →
+            </button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function openSeatMap(flightId, from, to, cabin, baseFare) {
+      const f = FLIGHTS.find(item => item.id === flightId);
+      state.selectedFlight = { ...f, from, to, cabin, baseFare };
+      state.selectedSeats = ['12A']; // Preselect 1 window seat for smooth UX
+      renderSeatMapModal();
+      openModal('seatMapModal');
+    }
+
+    function toggleCabinSeat(seatId, fee) {
+      const idx = state.selectedSeats.indexOf(seatId);
+      if (idx >= 0) {
+        if (state.selectedSeats.length > 1) state.selectedSeats.splice(idx, 1);
+        else showToast('At least 1 seat must remain selected.', 'info');
+      } else {
+        if (state.selectedSeats.length >= 4) {
+          showToast('Maximum 4 seats per booking.', 'info');
+          return;
+        }
+        state.selectedSeats.push(seatId);
+      }
+      renderSeatMapModal();
+    }
+
+    function getSeatFee(seatId) {
+      const row = parseInt(seatId, 10);
+      const col = seatId.slice(-1);
+      if (row === 1 || row === 12) return 450; // XL Extra Legroom
+      if (col === 'A' || col === 'F') return 250; // Window
+      return 0; // Middle / Aisle Free
+    }
+
+    function renderSeatMapModal() {
+      const f = state.selectedFlight;
+      const occupied = new Set(['1B', '2C', '3D', '4A', '5F', '7B', '8E', '10C', '11D', '12F']);
+      const rows = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+      const cols = ['A', 'B', 'C', 'AISLE', 'D', 'E', 'F'];
+
+      const seatAddons = state.selectedSeats.reduce((sum, s) => sum + getSeatFee(s), 0);
+      const totalFlightSubtotal = (f.baseFare * state.selectedSeats.length) + seatAddons;
+
+      document.getElementById('seatMapContent').innerHTML = `
+        <div class="p-6 bg-gradient-to-r from-[#071330] to-[#102A63] text-white flex items-center justify-between">
+          <div>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-cyan-300">Interactive Cabin Layout • ${f.aircraft}</span>
+            <h3 class="font-display text-xl font-bold mt-0.5">${f.airline} (${f.code}) • ${f.from} → ${f.to}</h3>
+          </div>
+          <button onclick="closeModal('seatMapModal')" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 font-bold cursor-pointer">✕</button>
+        </div>
+
+        <div class="p-6">
+          <!-- Legend -->
+          <div class="flex flex-wrap items-center justify-center gap-4 text-xs font-bold pb-4 border-b border-slate-100">
+            <span class="flex items-center gap-1.5"><span class="w-4 h-4 rounded bg-emerald-500 inline-block"></span> Selected</span>
+            <span class="flex items-center gap-1.5"><span class="w-4 h-4 rounded bg-purple-100 border border-purple-400 inline-block"></span> XL Legroom (₹450)</span>
+            <span class="flex items-center gap-1.5"><span class="w-4 h-4 rounded bg-blue-100 border border-blue-400 inline-block"></span> Window (₹250)</span>
+            <span class="flex items-center gap-1.5"><span class="w-4 h-4 rounded bg-slate-100 border border-slate-300 inline-block"></span> Free (₹0)</span>
+            <span class="flex items-center gap-1.5"><span class="w-4 h-4 rounded bg-slate-300 inline-block"></span> Occupied</span>
+          </div>
+
+          <!-- Fuselage Seat Grid -->
+          <div class="mt-4 max-h-72 overflow-y-auto px-2 py-3 bg-slate-50 rounded-2xl border border-slate-200/80">
+            <div class="max-w-xs mx-auto space-y-2">
+              ${rows.map(r => `
+                <div class="grid grid-cols-7 gap-1.5 items-center text-center">
+                  ${cols.map(c => {
+                    if (c === 'AISLE') return `<span class="text-[10px] font-extrabold text-slate-400">${r}</span>`;
+                    const seatId = `${r}${c}`;
+                    if (occupied.has(seatId)) {
+                      return `<div class="h-8 rounded-lg bg-slate-300 text-slate-500 text-[10px] font-bold flex items-center justify-center cursor-not-allowed">✕</div>`;
+                    }
+                    const isSelected = state.selectedSeats.includes(seatId);
+                    const fee = getSeatFee(seatId);
+                    let cls = 'bg-white border border-slate-300 text-slate-700 hover:border-blue-500';
+                    if (fee === 450) cls = 'bg-purple-50 border border-purple-300 text-purple-800';
+                    else if (fee === 250) cls = 'bg-blue-50 border border-blue-300 text-blue-800';
+                    if (isSelected) cls = 'bg-emerald-500 border-emerald-600 text-white shadow-sm scale-105';
+                    return `<button type="button" onclick="toggleCabinSeat('${seatId}', ${fee})" class="h-8 rounded-lg text-[10px] font-extrabold transition cursor-pointer ${cls}">${seatId}</button>`;
+                  }).join('')}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Summary & Proceed -->
+          <div class="mt-5 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <p class="text-xs text-slate-500 font-semibold">Selected Seats: <strong class="text-slate-900">${state.selectedSeats.join(', ')}</strong></p>
+              <p class="font-display text-2xl font-bold text-slate-900 mt-0.5">₹${totalFlightSubtotal.toLocaleString('en-IN')} <span class="text-xs font-normal text-slate-500">+ GST</span></p>
+            </div>
+            <button onclick="closeModal('seatMapModal'); startCheckout('flight', '${f.id}', '${f.from} → ${f.to} (${state.selectedSeats.join(', ')})', ${totalFlightSubtotal})"
+              class="px-6 py-3 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 text-white text-xs sm:text-sm font-extrabold shadow-lg shadow-orange-500/25 cursor-pointer">
+              Proceed to Checkout →
+            </button>
+          </div>
+        </div>`;
+    }
+
+    // ---------- HOLIDAY PACKAGES ----------
+    function renderHolidays() {
+      const theme = document.getElementById('holidayThemeFilter')?.value || 'ALL';
+      const dur = document.getElementById('holidayDurationFilter')?.value || 'ALL';
+      const list = HOLIDAYS.filter(p => (theme === 'ALL' || p.theme === theme) && (dur === 'ALL' || p.tag === dur));
+
+      document.getElementById('holidaysGrid').innerHTML = list.map(p => `
+        <article class="group bg-white rounded-3xl border border-slate-200/85 overflow-hidden shadow-card hover:shadow-card-hover transition-all flex flex-col justify-between">
+          <div>
+            <div class="relative h-52 overflow-hidden">
+              <img src="${p.img}" alt="${p.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+              <div class="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent"></div>
+              <span class="absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-slate-950/75 backdrop-blur-md text-white text-xs font-extrabold">${p.duration}</span>
+              <span class="absolute top-3.5 right-3.5 px-2.5 py-1 rounded-full bg-emerald-500 text-white text-xs font-extrabold">${p.rating} ★</span>
+              <h3 class="absolute bottom-3.5 left-4 right-4 font-display text-lg font-bold text-white leading-snug">${p.title}</h3>
+            </div>
+            <div class="p-5">
+              <div class="flex flex-wrap gap-1.5">
+                ${p.inclusions.map(inc => `<span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 text-[11px] font-bold">✓ ${inc}</span>`).join('')}
+              </div>
+              <button onclick="openHolidayPreview('${p.id}')" class="mt-3 text-xs font-extrabold text-indigo-600 hover:underline cursor-pointer">View Day-by-Day Itinerary →</button>
+            </div>
+          </div>
+          <div class="px-5 pb-5 pt-3 border-t border-slate-100 flex items-center justify-between">
+            <div>
+              <span class="text-xs text-slate-400 line-through">₹${p.oldPrice.toLocaleString('en-IN')}</span>
+              <p class="font-display text-xl font-bold text-slate-900">₹${p.price.toLocaleString('en-IN')}<span class="text-xs font-normal text-slate-500">/person</span></p>
+            </div>
+            <button onclick="startCheckout('holiday', '${p.id}', '${p.title} (${p.duration})', ${p.price})"
+              class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white text-xs font-extrabold shadow-md transition cursor-pointer">
+              Book Package
+            </button>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function openHolidayPreview(id) {
+      const p = HOLIDAYS.find(item => item.id === id);
+      if (!p) return;
+      document.getElementById('holidayModalContent').innerHTML = `
+        <div class="relative h-56">
+          <img src="${p.img}" alt="${p.title}" class="w-full h-full object-cover" />
+          <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 to-transparent"></div>
+          <button onclick="closeModal('holidayModal')" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white text-slate-900 font-bold cursor-pointer">✕</button>
+          <div class="absolute bottom-4 left-6 text-white">
+            <span class="px-2.5 py-0.5 rounded bg-emerald-500 text-[10px] font-extrabold uppercase">${p.duration} All-Inclusive</span>
+            <h3 class="font-display text-2xl font-bold mt-1">${p.title}</h3>
+          </div>
+        </div>
+        <div class="p-6 space-y-3">
+          <h4 class="font-display font-bold text-sm uppercase tracking-wider text-slate-400">Day-Wise Curated Schedule</h4>
+          <div class="space-y-2">
+            ${p.itinerary.map(day => `<div class="p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs font-semibold text-slate-700">${day}</div>`).join('')}
+          </div>
+          <div class="pt-4 flex items-center justify-between">
+            <p class="font-display text-2xl font-bold text-slate-900">₹${p.price.toLocaleString('en-IN')}<span class="text-xs font-normal text-slate-500">/person</span></p>
+            <button onclick="closeModal('holidayModal'); startCheckout('holiday', '${p.id}', '${p.title}', ${p.price})" class="px-6 py-3 rounded-xl bg-blue-600 text-white text-xs font-extrabold cursor-pointer">Book This Holiday →</button>
+          </div>
+        </div>`;
+      openModal('holidayModal');
+    }
+
+    // ---------- AI SMART TRIP PLANNER ----------
+    function generateAITripPlan() {
+      const dest = document.getElementById('aiDest').value;
+      const days = Number(document.getElementById('aiDays').value);
+      const vibe = document.getElementById('aiVibe').value;
+      const budget = document.getElementById('aiBudget').value;
+
+      const baseCost = budget.includes('Smart') ? 12000 : budget.includes('Comfort') ? 24000 : 48000;
+      const estTotal = Math.round(baseCost * (days / 4));
+
+      const dayPlans = Array.from({ length: days }, (_, i) => {
+        const d = i + 1;
+        if (d === 1) return `Arrival in ${dest}, express boutique hotel check-in, sunset promenade walk & authentic regional dinner.`;
+        if (d === days) return `Artisan souvenir market visit, gourmet brunch & private airport/station transfer.`;
+        return `Full-day ${vibe} circuit in ${dest}: iconic landmarks, curated local culinary stops & golden-hour lounge experience.`;
+      });
+
+      const wrapper = document.getElementById('aiResultWrapper');
+      wrapper.classList.remove('hidden');
+      wrapper.innerHTML = `
+        <div class="rounded-3xl bg-gradient-to-br from-[#091634] via-[#132968] to-[#1E1B4B] p-6 sm:p-8 text-white shadow-2xl border border-indigo-400/25">
+          <div class="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-white/15">
+            <div>
+              <span class="px-3 py-1 rounded-full bg-indigo-500/30 border border-indigo-300/40 text-indigo-200 text-xs font-extrabold">✨ AI Smart Itinerary Generated</span>
+              <h3 class="font-display text-2xl sm:text-3xl font-bold mt-2">${days}-Day ${dest} (${vibe})</h3>
+            </div>
+            <div class="text-left sm:text-right">
+              <p class="text-xs text-slate-300">Estimated All-In Budget</p>
+              <p class="font-display text-3xl font-bold text-cyan-300">₹${estTotal.toLocaleString('en-IN')}</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-6">
+            <div class="lg:col-span-8 space-y-3">
+              ${dayPlans.map((txt, idx) => `
+                <div class="p-4 rounded-2xl bg-white/10 border border-white/10 flex gap-3.5">
+                  <span class="px-3 py-1 h-fit rounded-xl bg-cyan-400 text-slate-950 font-display font-bold text-xs shrink-0">Day ${idx + 1}</span>
+                  <p class="text-xs sm:text-sm text-slate-100 leading-relaxed">${txt}</p>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="lg:col-span-4 rounded-2xl bg-white/10 border border-white/15 p-5 flex flex-col justify-between">
+              <div>
+                <h4 class="font-display font-bold text-base text-amber-300">Smart Cost Split</h4>
+                <div class="mt-4 space-y-3 text-xs">
+                  <div>
+                    <div class="flex justify-between font-bold mb-1"><span>Stays & Breakfast (45%)</span><span>₹${Math.round(estTotal * 0.45).toLocaleString('en-IN')}</span></div>
+                    <div class="h-2 rounded-full bg-white/15"><div class="h-2 rounded-full bg-cyan-400 w-[45%]"></div></div>
+                  </div>
+                  <div>
+                    <div class="flex justify-between font-bold mb-1"><span>Flights & Cabs (30%)</span><span>₹${Math.round(estTotal * 0.30).toLocaleString('en-IN')}</span></div>
+                    <div class="h-2 rounded-full bg-white/15"><div class="h-2 rounded-full bg-orange-400 w-[30%]"></div></div>
+                  </div>
+                  <div>
+                    <div class="flex justify-between font-bold mb-1"><span>Dining & Experiences (25%)</span><span>₹${Math.round(estTotal * 0.25).toLocaleString('en-IN')}</span></div>
+                    <div class="h-2 rounded-full bg-white/15"><div class="h-2 rounded-full bg-emerald-400 w-[25%]"></div></div>
+                  </div>
+                </div>
+              </div>
+              <button onclick="startCheckout('ai', 'AI-${days}D', 'AI Custom ${days}D ${dest} Trip', ${estTotal})"
+                class="mt-6 w-full py-3 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 text-white font-extrabold text-xs sm:text-sm shadow-lg cursor-pointer">
+                Lock & Book This Plan →
+              </button>
+            </div>
+          </div>
+        </div>`;
+      scrollToSection('catalogSection');
+      showToast('AI Smart Trip Plan built successfully!', 'success');
+    }
+
+    // ---------- UNIFIED CHECKOUT & INDIAN GST ENGINE ----------
+    function startCheckout(kind, refId, subtitle, unitAmount) {
+      closeModal('hotelDetailModal');
+      let title = '';
+      let baseSubtotal = 0;
+      let gstRate = 0.12;
+
+      if (kind === 'hotel') {
+        const h = HOTELS.find(item => item.id === refId);
+        title = `${h.name} (${h.city})`;
+        baseSubtotal = unitAmount * state.nights * state.rooms;
+        gstRate = unitAmount > 7500 ? 0.18 : 0.12; // Authentic Indian Hotel GST slab
+      } else if (kind === 'flight') {
+        title = `${state.selectedFlight.airline} ${state.selectedFlight.code}`;
+        baseSubtotal = unitAmount;
+        gstRate = state.selectedFlight.cabin === 'Business' ? 0.12 : 0.05; // Authentic Indian Aviation GST slab
+      } else {
+        title = subtitle;
+        baseSubtotal = unitAmount;
+        gstRate = 0.05;
+      }
+
+      state.activeCheckout = { kind, refId, title, subtitle, unitAmount, baseSubtotal, gstRate };
+      state.appliedPromo = null;
+      renderCheckoutModal();
+      openModal('checkoutModal');
+    }
+
+    function applyCheckoutPromo() {
+      const code = (document.getElementById('checkoutPromoInput').value || '').trim().toUpperCase();
+      if (!PROMO_CODES[code]) {
+        showToast('Invalid promo code. Try BMTFIRST, UPI500, FLIGHT20, or ROYAL15.', 'info');
+        return;
+      }
+      state.appliedPromo = { code, ...PROMO_CODES[code] };
+      showToast(`Promo ${code} applied!`, 'success');
+      renderCheckoutModal();
+    }
+
+    function renderCheckoutModal() {
+      const c = state.activeCheckout;
+      let discount = 0;
+      if (state.appliedPromo) {
+        discount = state.appliedPromo.type === 'flat'
+          ? state.appliedPromo.value
+          : Math.min(state.appliedPromo.max, Math.round(c.baseSubtotal * (state.appliedPromo.value / 100)));
+      }
+      const discountedBase = Math.max(0, c.baseSubtotal - discount);
+      const gstAmount = Math.round(discountedBase * c.gstRate);
+      const grandTotal = discountedBase + gstAmount;
+      c.discount = discount;
+      c.gstAmount = gstAmount;
+      c.grandTotal = grandTotal;
+
+      const defaultName = state.user ? state.user.name : '';
+      const defaultContact = state.user ? state.user.contact : '';
+
+      document.getElementById('checkoutContent').innerHTML = `
+        <div class="p-6 bg-gradient-to-r from-[#060D1F] to-[#102A63] text-white flex items-center justify-between">
+          <div>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-cyan-300">Secure Express Checkout • Zero Convenience Fee</span>
+            <h3 class="font-display text-xl font-bold mt-0.5">${c.title}</h3>
+            <p class="text-xs text-slate-300">${c.subtitle}</p>
+          </div>
+          <button onclick="closeModal('checkoutModal')" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 font-bold cursor-pointer">✕</button>
+        </div>
+
+        <form onsubmit="completeBooking(event)" class="p-6 grid grid-cols-1 md:grid-cols-12 gap-6">
+          <!-- Guest & Payment Details -->
+          <div class="md:col-span-7 space-y-4">
+            <h4 class="font-display font-bold text-base text-slate-900">1. Primary Traveller Details</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="text-xs font-bold text-slate-600">Full Name (as on Govt ID)</label>
+                <input id="chkGuestName" type="text" required value="${defaultName}" placeholder="e.g. Ladani Manav" class="mt-1 w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold outline-none focus:border-blue-600" />
+              </div>
+              <div>
+                <label class="text-xs font-bold text-slate-600">Mobile / Email for E-Ticket</label>
+                <input id="chkGuestContact" type="text" required value="${defaultContact}" placeholder="+91 98765 43210" class="mt-1 w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold outline-none focus:border-blue-600" />
+              </div>
+            </div>
+
+            <h4 class="font-display font-bold text-base text-slate-900 pt-2">2. Select Payment Mode</h4>
+            <div class="grid grid-cols-2 gap-2.5 text-xs font-bold">
+              <label class="cursor-pointer">
+                <input type="radio" name="payMode" value="UPI Instant (GPay / PhonePe)" checked class="peer hidden" />
+                <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-blue-600 peer-checked:bg-blue-50 text-slate-800">⚡ UPI Instant</div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="payMode" value="Credit / Debit Card" class="peer hidden" />
+                <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-blue-600 peer-checked:bg-blue-50 text-slate-800">💳 Card (No-Cost EMI)</div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="payMode" value="Net Banking" class="peer hidden" />
+                <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-blue-600 peer-checked:bg-blue-50 text-slate-800">🏦 Net Banking</div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="payMode" value="Pay at Property" class="peer hidden" />
+                <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-blue-600 peer-checked:bg-blue-50 text-slate-800">🏨 Pay at Hotel</div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Fare & GST Summary -->
+          <div class="md:col-span-5 rounded-2xl bg-slate-50 border border-slate-200/80 p-4 flex flex-col justify-between">
+            <div>
+              <h4 class="font-display font-bold text-sm text-slate-900 pb-2.5 border-b border-slate-200">Fare & Indian GST Breakdown</h4>
+              <div class="mt-3 space-y-2 text-xs">
+                <div class="flex justify-between text-slate-600 font-semibold">
+                  <span>Base Tariff</span>
+                  <span>₹${c.baseSubtotal.toLocaleString('en-IN')}</span>
+                </div>
+                ${discount > 0 ? `
+                <div class="flex justify-between text-emerald-600 font-extrabold">
+                  <span>Coupon (${state.appliedPromo.code})</span>
+                  <span>− ₹${discount.toLocaleString('en-IN')}</span>
+                </div>` : ''}
+                <div class="flex justify-between text-slate-600 font-semibold">
+                  <span>Indian GST (${Math.round(c.gstRate * 100)}%)</span>
+                  <span>+ ₹${gstAmount.toLocaleString('en-IN')}</span>
+                </div>
+                <div class="flex justify-between text-emerald-600 font-semibold">
+                  <span>Convenience Fee</span>
+                  <span>FREE (₹0)</span>
+                </div>
+              </div>
+
+              <!-- Promo Code Input -->
+              <div class="mt-4 pt-3 border-t border-slate-200">
+                <div class="flex gap-1.5">
+                  <input id="checkoutPromoInput" type="text" value="${state.appliedPromo ? state.appliedPromo.code : ''}" placeholder="Code: BMTFIRST"
+                    class="flex-1 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-mono font-bold uppercase outline-none" />
+                  <button type="button" onclick="applyCheckoutPromo()" class="px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold cursor-pointer">Apply</button>
+                </div>
+                <div class="flex flex-wrap gap-1 mt-2">
+                  ${Object.keys(PROMO_CODES).map(code => `<button type="button" onclick="document.getElementById('checkoutPromoInput').value='${code}'; applyCheckoutPromo()" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-blue-50 text-blue-700 hover:bg-blue-100 cursor-pointer">${code}</button>`).join('')}
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-5 pt-3 border-t border-slate-200">
+              <div class="flex items-baseline justify-between">
+                <span class="text-xs font-extrabold text-slate-700">Total Payable</span>
+                <span class="font-display text-2xl font-bold text-blue-700">₹${grandTotal.toLocaleString('en-IN')}</span>
+              </div>
+              <button type="submit" class="mt-3 w-full py-3 rounded-xl bg-gradient-to-r from-orange-500 via-orange-600 to-amber-500 text-white font-display font-bold text-sm shadow-lg shadow-orange-500/25 cursor-pointer">
+                Confirm & Generate E-Ticket →
+              </button>
+            </div>
+          </div>
+        </form>`;
+    }
+
+    function completeBooking(e) {
+      e.preventDefault();
+      const guestName = document.getElementById('chkGuestName').value.trim();
+      const guestContact = document.getElementById('chkGuestContact').value.trim();
+      const payMode = document.querySelector('input[name="payMode"]:checked').value;
+      const pnr = 'BMT' + Math.floor(100000 + Math.random() * 900000);
+
+      const record = {
+        pnr,
+        date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
+        guestName,
+        guestContact,
+        payMode,
+        ...state.activeCheckout
+      };
+
+      state.bookings.unshift(record);
+      localStorage.setItem('bmt_bookings', JSON.stringify(state.bookings));
+      syncBadges();
+      closeModal('checkoutModal');
+      openVoucherModal(record);
+      showToast(`Booking Confirmed! PNR: ${pnr}`, 'success');
+    }
+
+    // ---------- HTML5 CANVAS QR E-TICKET GENERATOR ----------
+    function openVoucherModal(record) {
+      document.getElementById('voucherContent').innerHTML = `
+        <div id="printableTicketArea" class="bg-white">
+          <div class="p-6 bg-gradient-to-r from-[#060D1F] via-[#0F2557] to-[#1D4ED8] text-white flex items-center justify-between">
+            <div>
+              <span class="px-2.5 py-0.5 rounded-full bg-emerald-400 text-slate-950 text-[10px] font-extrabold uppercase">✓ Confirmed E-Voucher</span>
+              <h3 class="font-display text-xl font-bold mt-1.5">BookMyTrip.in</h3>
+              <p class="text-xs text-cyan-200 font-mono">PNR / Booking ID: <strong>${record.pnr}</strong></p>
+            </div>
+            <canvas id="qrCanvas" width="88" height="88" class="rounded-xl bg-white p-1.5 shadow-md"></canvas>
+          </div>
+
+          <div class="p-6 space-y-4">
+            <div class="pb-3 border-b border-dashed border-slate-200">
+              <h4 class="font-display text-lg font-bold text-slate-900">${record.title}</h4>
+              <p class="text-xs font-semibold text-blue-600 mt-0.5">${record.subtitle}</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 text-xs">
+              <div class="p-3 rounded-xl bg-slate-50">
+                <p class="text-slate-400 font-bold uppercase text-[10px]">Primary Guest</p>
+                <p class="font-extrabold text-slate-900 mt-0.5">${record.guestName}</p>
+                <p class="text-slate-500">${record.guestContact}</p>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50">
+                <p class="text-slate-400 font-bold uppercase text-[10px]">Payment & Date</p>
+                <p class="font-extrabold text-slate-900 mt-0.5">${record.payMode}</p>
+                <p class="text-slate-500">Issued: ${record.date}</p>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-blue-50/70 border border-blue-100 flex items-center justify-between">
+              <div>
+                <p class="text-xs font-bold text-slate-600">Total Amount Paid (Incl. GST ₹${record.gstAmount.toLocaleString('en-IN')})</p>
+                <p class="text-[11px] text-emerald-700 font-semibold">Present QR code at check-in / boarding gate</p>
+              </div>
+              <p class="font-display text-2xl font-bold text-blue-700">₹${record.grandTotal.toLocaleString('en-IN')}</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="px-6 pb-6 flex items-center justify-end gap-2.5">
+          <button onclick="window.print()" class="px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-extrabold cursor-pointer">🖨️ Print / Save PDF</button>
+          <button onclick="closeModal('voucherModal')" class="px-5 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-extrabold cursor-pointer">Done</button>
+        </div>`;
+
+      openModal('voucherModal');
+      drawDeterministicQR('qrCanvas', record.pnr);
+    }
+
+    function drawDeterministicQR(canvasId, seedText) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const size = 21;
+      const cell = canvas.width / size;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      let hash = 2166136261;
+      for (let i = 0; i < seedText.length; i++) {
+        hash ^= seedText.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+
+      const drawFinder = (ox, oy) => {
+        ctx.fillStyle = '#060D1F';
+        ctx.fillRect(ox * cell, oy * cell, 7 * cell, 7 * cell);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect((ox + 1) * cell, (oy + 1) * cell, 5 * cell, 5 * cell);
+        ctx.fillStyle = '#060D1F';
+        ctx.fillRect((ox + 2) * cell, (oy + 2) * cell, 3 * cell, 3 * cell);
+      };
+
+      drawFinder(0, 0);
+      drawFinder(size - 7, 0);
+      drawFinder(0, size - 7);
+
+      ctx.fillStyle = '#060D1F';
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if ((r < 8 && c < 8) || (r < 8 && c >= size - 8) || (r >= size - 8 && c < 8)) continue;
+          hash = (hash * 1664525 + 1013904223) >>> 0;
+          if ((hash & 1) === 1) {
+            ctx.fillRect(c * cell, r * cell, cell, cell);
+          }
+        }
+      }
+    }
+
+    // ---------- WISHLIST, MY TRIPS & AUTH ----------
+    function toggleWishlist(hotelId) {
+      const idx = state.wishlist.indexOf(hotelId);
+      if (idx >= 0) {
+        state.wishlist.splice(idx, 1);
+        showToast('Removed from Saved Properties', 'info');
+      } else {
+        state.wishlist.push(hotelId);
+        showToast('Saved to your Wishlist ♥', 'success');
+      }
+      localStorage.setItem('bmt_wishlist', JSON.stringify(state.wishlist));
+      syncBadges();
+      renderHotels();
+    }
+
+    function openWishlistModal() {
+      const list = document.getElementById('wishlistList');
+      const items = HOTELS.filter(h => state.wishlist.includes(h.id));
+      list.innerHTML = items.length ? items.map(h => `
+        <div class="p-3.5 rounded-2xl border border-slate-200 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <img src="${h.img}" alt="${h.name}" class="w-16 h-16 rounded-xl object-cover" />
+            <div>
+              <h4 class="font-bold text-sm text-slate-900">${h.name}</h4>
+              <p class="text-xs text-slate-500">${h.city} • ₹${h.price.toLocaleString('en-IN')}/night</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="closeModal('wishlistModal'); openHotelDetail('${h.id}')" class="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold cursor-pointer">Book</button>
+            <button onclick="toggleWishlist('${h.id}'); openWishlistModal()" class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-600 text-xs font-bold cursor-pointer">✕</button>
+          </div>
+        </div>
+      `).join('') : '<p class="text-sm text-slate-500 text-center py-8">No saved properties yet. Tap the ♥ heart icon on any hotel card!</p>';
+      openModal('wishlistModal');
+    }
+
+    function openMyTripsModal() {
+      const list = document.getElementById('myTripsList');
+      list.innerHTML = state.bookings.length ? state.bookings.map((b, i) => `
+        <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-mono text-[10px] font-extrabold">${b.pnr}</span>
+              <span class="text-xs text-slate-400">${b.date}</span>
+            </div>
+            <h4 class="font-display font-bold text-base text-slate-900 mt-1">${b.title}</h4>
+            <p class="text-xs text-slate-600">${b.subtitle} • Guest: <strong>${b.guestName}</strong></p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="font-display font-bold text-base text-blue-700 mr-2">₹${b.grandTotal.toLocaleString('en-IN')}</span>
+            <button onclick='closeModal("myTripsModal"); openVoucherModal(${JSON.stringify(b).replace(/'/g, "&apos;")})' class="px-3 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold cursor-pointer">E-Ticket</button>
+            <button onclick="cancelBooking(${i})" class="px-3 py-2 rounded-xl bg-rose-50 text-rose-600 text-xs font-bold cursor-pointer">Cancel</button>
+          </div>
+        </div>
+      `).join('') : '<p class="text-sm text-slate-500 text-center py-10">You have no active trips yet. Book a hotel, flight, or holiday to view your QR E-Tickets here!</p>';
+      openModal('myTripsModal');
+    }
+
+    function cancelBooking(index) {
+      state.bookings.splice(index, 1);
+      localStorage.setItem('bmt_bookings', JSON.stringify(state.bookings));
+      syncBadges();
+      openMyTripsModal();
+      showToast('Reservation cancelled with 100% instant refund.', 'info');
+    }
+
+    function handleAuthSubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById('authNameInput').value.trim();
+      const contact = document.getElementById('authEmailInput').value.trim();
+      state.user = { name, contact };
+      localStorage.setItem('bmt_user', JSON.stringify(state.user));
+      syncBadges();
+      closeModal('authModal');
+      showToast(`Welcome aboard, ${name}!`, 'success');
+    }
+
+    function handlePartnerSubmit(e) {
+      e.preventDefault();
+      closeModal('partnerModal');
+      showToast('Partner request submitted! Our onboarding team will call within 2 hours.', 'success');
+    }
+
+    function syncBadges() {
+      document.getElementById('wishlistBadge').textContent = state.wishlist.length;
+      document.getElementById('tripsBadge').textContent = state.bookings.length;
+      if (state.user) {
+        document.getElementById('authNavLabel').textContent = state.user.name.split(' ')[0];
+      }
+    }
+
+    // ---------- HELPERS: MODALS, PROMO COPY & TOAST ----------
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function copyPromoCode(code, btn) {
+      if (navigator.clipboard) navigator.clipboard.writeText(code).catch(() => {});
+      if (btn) {
+        const orig = btn.textContent;
+        btn.textContent = 'COPIED ✓';
+        setTimeout(() => { btn.textContent = orig; }, 1800);
+      }
+      showToast(`Promo code "${code}" copied! Apply at checkout.`, 'success');
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const bg = type === 'success' ? 'bg-slate-900 border-emerald-400/50 text-white' : 'bg-slate-900 border-cyan-400/50 text-white';
+      el.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl border shadow-2xl text-xs font-bold ${bg} transition-all`;
+      el.innerHTML = `<span class="text-base">${type === 'success' ? '✅' : 'ℹ️'}</span><span>${message}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 250);
+      }, 2800);
+    }
+  </script>
+</body>
+</html>
